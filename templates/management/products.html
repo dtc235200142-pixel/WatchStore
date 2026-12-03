@@ -1,0 +1,723 @@
+{% extends 'management/base.html' %}
+
+{% block title %}
+Quản lý sản phẩm - Watch Store
+{% endblock %}
+
+{% block header %}
+Quản lý sản phẩm
+{% endblock %}
+
+{% block active_products %}active{% endblock %}
+
+{% block content %}
+
+<style>
+    .product-name {
+        font-weight: 700;
+        color: #222;
+    }
+
+    .product-price {
+        color: #b9972d;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .icon-gold {
+        background: #f5f0df;
+        color: #b9972d;
+    }
+
+    .icon-green {
+        background: #e5f4eb;
+        color: #198754;
+    }
+
+    .icon-orange {
+        background: #fff3cd;
+        color: #b58100;
+    }
+
+    .icon-red {
+        background: #fce8e8;
+        color: #dc3545;
+    }
+
+    .stock-status {
+        padding: 7px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .stock-available {
+        background: #e5f4eb;
+        color: #198754;
+    }
+
+    .stock-low {
+        background: #fff3cd;
+        color: #997404;
+    }
+
+    .stock-empty {
+        background: #fce8e8;
+        color: #dc3545;
+    }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+    }
+
+    .pagination .page-link {
+        color: #b9972d;
+    }
+
+    .pagination .active .page-link {
+        background: #b9972d;
+        border-color: #b9972d;
+        color: white;
+    }
+
+    .empty-image {
+        width: 65px;
+        height: 65px;
+        background: #f3f3f3;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #aaa;
+        font-size: 25px;
+    }
+</style>
+
+<!-- TIÊU ĐỀ -->
+
+<div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+        <h1 class="page-title">
+            QUẢN LÝ SẢN PHẨM
+        </h1>
+
+        <p class="text-secondary mb-0">
+            Quản lý danh sách đồng hồ trong cửa hàng.
+        </p>
+    </div>
+
+    <a href="/management/products/add/"
+       class="btn btn-gold">
+
+        <i class="bi bi-plus-circle me-2"></i>
+        Thêm sản phẩm
+
+    </a>
+
+</div>
+
+<!-- THỐNG KÊ -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Tổng sản phẩm
+                </span>
+
+                <div class="stat-icon icon-gold">
+                    <i class="bi bi-smartwatch"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value">
+                {{ total_products }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Còn hàng
+                </span>
+
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value text-success">
+                {{ available_products }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Sắp hết hàng
+                </span>
+
+                <div class="stat-icon icon-orange">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value text-gold">
+                {{ low_stock_products }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Hết hàng
+                </span>
+
+                <div class="stat-icon icon-red">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value text-danger">
+                {{ out_of_stock_products }}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- TÌM KIẾM VÀ BỘ LỌC -->
+
+<div class="management-card">
+
+    <h5 class="fw-bold mb-4">
+
+        <i class="bi bi-funnel text-gold me-2"></i>
+        Tìm kiếm và bộ lọc
+
+    </h5>
+
+    <form method="GET" class="row g-3">
+
+        <div class="col-lg-4">
+
+            <label class="form-label">
+                Tên sản phẩm
+            </label>
+
+            <input type="text"
+                   name="q"
+                   value="{{ keyword }}"
+                   class="form-control"
+                   placeholder="Nhập tên đồng hồ...">
+
+        </div>
+
+        <div class="col-lg-3">
+
+            <label class="form-label">
+                Danh mục
+            </label>
+
+            <select name="category"
+                    class="form-select">
+
+                <option value="">
+                    Tất cả danh mục
+                </option>
+
+                {% for category in categories %}
+
+                <option value="{{ category.id }}"
+                    {% if selected_category == category.id|stringformat:"s" %}
+                        selected
+                    {% endif %}>
+
+                    {{ category.name }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="col-lg-3">
+
+            <label class="form-label">
+                Thương hiệu
+            </label>
+
+            <select name="brand"
+                    class="form-select">
+
+                <option value="">
+                    Tất cả thương hiệu
+                </option>
+
+                {% for brand in brands %}
+
+                <option value="{{ brand.id }}"
+                    {% if selected_brand == brand.id|stringformat:"s" %}
+                        selected
+                    {% endif %}>
+
+                    {{ brand.name }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="col-lg-2 d-flex align-items-end">
+
+            <button type="submit"
+                    class="btn btn-gold w-100">
+
+                <i class="bi bi-search"></i>
+                Tìm kiếm
+
+            </button>
+
+        </div>
+
+        <div class="col-12">
+
+            <a href="/management/products/"
+               class="btn btn-sm btn-outline-secondary">
+
+                <i class="bi bi-arrow-clockwise"></i>
+                Đặt lại bộ lọc
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- DANH SÁCH SẢN PHẨM -->
+
+<div class="management-card">
+
+    <h5 class="fw-bold mb-4">
+
+        <i class="bi bi-list-ul text-gold me-2"></i>
+        Danh sách sản phẩm
+
+    </h5>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Hình ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Thương hiệu</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+
+                    <td>
+                        #{{ product.id }}
+                    </td>
+
+                    <td>
+
+                        {% if product.image %}
+
+                        <img src="{{ product.image }}"
+                             alt="{{ product.name }}"
+                             class="product-thumbnail"
+                             loading="lazy">
+
+                        {% else %}
+
+                        <div class="empty-image">
+                            <i class="bi bi-image"></i>
+                        </div>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td class="product-name">
+                        {{ product.name }}
+                    </td>
+
+                    <td>
+                        {{ product.category.name }}
+                    </td>
+
+                    <td>
+                        {{ product.brand.name }}
+                    </td>
+
+                    <td class="product-price money">
+                        {{ product.price }} đ
+                    </td>
+
+                    <td class="fw-bold">
+                        {{ product.stock }}
+                    </td>
+
+                    <td>
+
+                        {% if product.stock == 0 %}
+
+                        <span class="stock-status stock-empty">
+                            Hết hàng
+                        </span>
+
+                        {% elif product.stock <= 5 %}
+
+                        <span class="stock-status stock-low">
+                            Sắp hết hàng
+                        </span>
+
+                        {% else %}
+
+                        <span class="stock-status stock-available">
+                            Còn hàng
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="d-flex gap-2">
+
+                            <!-- XEM SẢN PHẨM -->
+
+                            <a href="{% url 'product_detail' product.id %}"
+                               class="btn btn-outline-secondary action-btn"
+                               title="Xem sản phẩm">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                            <!-- SỬA SẢN PHẨM -->
+
+                            <a href="/management/products/edit/{{ product.id }}/"
+                               class="btn btn-outline-gold action-btn"
+                               title="Sửa sản phẩm">
+
+                                <i class="bi bi-pencil-square"></i>
+
+                            </a>
+
+                            <!-- XÓA SẢN PHẨM -->
+
+                            <button type="button"
+                                    class="btn btn-outline-danger action-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteModal"
+                                    data-id="{{ product.id }}"
+                                    data-name="{{ product.name }}"
+                                    title="Xóa sản phẩm">
+
+                                <i class="bi bi-trash"></i>
+
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="9"
+                        class="text-center py-5">
+
+                        <i class="bi bi-box-seam
+                                  text-secondary fs-1"></i>
+
+                        <h6 class="mt-3">
+                            Không tìm thấy sản phẩm
+                        </h6>
+
+                        <p class="text-secondary">
+                            Hãy thêm sản phẩm hoặc thay đổi bộ lọc.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- PHÂN TRANG -->
+
+    {% if products.has_other_pages %}
+
+    <nav class="mt-4">
+
+        <ul class="pagination justify-content-center">
+
+            {% if products.has_previous %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?q={{ keyword|urlencode }}&category={{ selected_category|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ products.previous_page_number }}">
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+            {% for number in products.paginator.page_range %}
+
+            <li class="page-item
+                {% if products.number == number %}
+                    active
+                {% endif %}">
+
+                <a class="page-link"
+                   href="?q={{ keyword|urlencode }}&category={{ selected_category|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ number }}">
+
+                    {{ number }}
+
+                </a>
+
+            </li>
+
+            {% endfor %}
+
+            {% if products.has_next %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?q={{ keyword|urlencode }}&category={{ selected_category|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ products.next_page_number }}">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+        </ul>
+
+    </nav>
+
+    {% endif %}
+
+</div>
+
+<!-- HỘP THOẠI XÁC NHẬN XÓA -->
+
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 rounded-4">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold">
+                    Xác nhận xóa sản phẩm
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body text-center p-4">
+
+                <div class="text-danger mb-3">
+
+                    <i class="bi bi-exclamation-triangle
+                              display-4"></i>
+
+                </div>
+
+                <h4 class="fw-bold">
+                    Bạn muốn xóa sản phẩm?
+                </h4>
+
+                <p class="text-secondary">
+                    Sản phẩm sẽ bị xóa khỏi cửa hàng
+                    nếu không bị ràng buộc bởi đơn hàng.
+                </p>
+
+                <div class="bg-light rounded-3 p-3">
+
+                    <strong id="deleteProductName"></strong>
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer justify-content-center">
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+
+                    Giữ sản phẩm
+
+                </button>
+
+                <form method="POST" id="deleteForm">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        <i class="bi bi-trash"></i>
+                        Xác nhận xóa
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+
+    // ĐỊNH DẠNG TIỀN VIỆT NAM
+
+    document.querySelectorAll(".money").forEach(function(element) {
+
+        const value = Number(
+            element.textContent.replace(/[^\d]/g, "")
+        );
+
+        element.textContent =
+            value.toLocaleString("vi-VN") + " đ";
+
+    });
+
+
+    // HỘP THOẠI XÓA SẢN PHẨM
+
+    const deleteModal = document.getElementById("deleteModal");
+
+    deleteModal.addEventListener("show.bs.modal", function(event) {
+
+        const button = event.relatedTarget;
+
+        const productId = button.getAttribute("data-id");
+
+        const productName = button.getAttribute("data-name");
+
+        document.getElementById("deleteProductName")
+                .textContent = productName;
+
+        document.getElementById("deleteForm").action =
+            "/management/products/delete/" + productId + "/";
+
+    });
+
+</script>
+
+{% endblock %}

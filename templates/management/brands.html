@@ -1,0 +1,859 @@
+{% extends 'management/base.html' %}
+
+{% block title %}
+Quản lý thương hiệu - Watch Store
+{% endblock %}
+
+{% block header %}
+Quản lý thương hiệu
+{% endblock %}
+
+{% block active_brands %}active{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .brand-icon {
+        width: 45px;
+        height: 45px;
+        background: #f5f0df;
+        color: #b9972d;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .brand-name {
+        font-weight: 600;
+        color: #222;
+    }
+
+    .brand-count {
+        background: #f5f0df;
+        color: #997a20;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+    }
+
+    .form-control {
+        min-height: 45px;
+        border-radius: 7px;
+    }
+
+    .form-control:focus {
+        border-color: #b9972d;
+        box-shadow: 0 0 0 3px rgba(185,151,45,0.12);
+    }
+
+    .table th,
+    .table td {
+        vertical-align: middle;
+        padding: 15px 12px;
+    }
+
+    .modal-content {
+        border: none;
+        border-radius: 15px;
+    }
+
+    .modal-warning-icon {
+        width: 80px;
+        height: 80px;
+        background: #fce8e8;
+        color: #dc3545;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        margin: 0 auto 20px;
+    }
+
+    .modal-edit-icon {
+        width: 70px;
+        height: 70px;
+        background: #f5f0df;
+        color: #b9972d;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        margin: 0 auto 20px;
+    }
+
+</style>
+
+
+<!-- TIÊU ĐỀ -->
+
+<div class="mb-4">
+
+    <h1 class="page-title">
+        QUẢN LÝ THƯƠNG HIỆU
+    </h1>
+
+    <p class="text-secondary">
+        Quản lý các thương hiệu đồng hồ
+        đang kinh doanh tại Watch Store.
+    </p>
+
+</div>
+
+
+<!-- THÔNG BÁO -->
+
+{% for message in messages %}
+
+<div class="alert
+    {% if message.tags == 'error' %}
+        alert-danger
+    {% else %}
+        alert-{{ message.tags|default:'info' }}
+    {% endif %}
+    alert-dismissible fade show">
+
+    {{ message }}
+
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="alert">
+    </button>
+
+</div>
+
+{% endfor %}
+
+
+<!-- THỐNG KÊ -->
+
+<div class="row g-3 mb-4">
+
+    <!-- TỔNG THƯƠNG HIỆU -->
+
+    <div class="col-lg-6 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Tổng thương hiệu
+                </span>
+
+                <div class="brand-icon">
+                    <i class="bi bi-tags"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value">
+                {{ total_brands }}
+            </div>
+
+            <small class="text-secondary">
+                Thương hiệu trong hệ thống
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- TỔNG SẢN PHẨM -->
+
+    <div class="col-lg-6 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Tổng sản phẩm
+                </span>
+
+                <div class="brand-icon">
+                    <i class="bi bi-smartwatch"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value">
+                {{ total_products }}
+            </div>
+
+            <small class="text-secondary">
+                Sản phẩm thuộc các thương hiệu
+            </small>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- THÊM THƯƠNG HIỆU -->
+
+<div class="management-card">
+
+    <h5 class="fw-bold mb-4">
+
+        <i class="bi bi-plus-circle
+                  text-gold me-2"></i>
+
+        Thêm thương hiệu mới
+
+    </h5>
+
+    <form method="POST"
+          action="/management/brands/add/">
+
+        {% csrf_token %}
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-lg-9">
+
+                <label for="brandName"
+                       class="form-label fw-semibold">
+
+                    Tên thương hiệu
+
+                    <span class="text-danger">*</span>
+
+                </label>
+
+                <input type="text"
+                       name="name"
+                       id="brandName"
+                       class="form-control"
+                       maxlength="100"
+                       placeholder="Ví dụ: Casio, Citizen, Seiko..."
+                       required>
+
+            </div>
+
+            <div class="col-lg-3">
+
+                <button type="submit"
+                        class="btn btn-gold w-100">
+
+                    <i class="bi bi-plus-circle me-2"></i>
+
+                    Thêm thương hiệu
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <small class="text-secondary d-block mt-3">
+
+        <i class="bi bi-info-circle me-1"></i>
+
+        Thương hiệu giúp khách hàng dễ dàng
+        tìm kiếm đồng hồ theo nhà sản xuất.
+
+    </small>
+
+</div>
+
+
+<!-- DANH SÁCH THƯƠNG HIỆU -->
+
+<div class="management-card">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+        <h5 class="fw-bold mb-0">
+
+            <i class="bi bi-tags text-gold me-2"></i>
+
+            Danh sách thương hiệu
+
+        </h5>
+
+        <span class="text-secondary">
+
+            Tổng cộng: {{ total_brands }} thương hiệu
+
+        </span>
+
+    </div>
+
+
+    <!-- TÌM KIẾM -->
+
+    <div class="row mb-4">
+
+        <div class="col-lg-6">
+
+            <div class="input-group">
+
+                <span class="input-group-text bg-white">
+
+                    <i class="bi bi-search"></i>
+
+                </span>
+
+                <input type="text"
+                       id="searchBrand"
+                       class="form-control"
+                       placeholder="Tìm kiếm thương hiệu...">
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BẢNG THƯƠNG HIỆU -->
+
+    <div class="table-responsive">
+
+        <table class="table table-hover"
+               id="brandTable">
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                    <th>Tên thương hiệu</th>
+
+                    <th>Số lượng sản phẩm</th>
+
+                    <th>Thao tác</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for brand in brands %}
+
+                <tr class="brand-row">
+
+                    <!-- ID -->
+
+                    <td>
+                        #{{ brand.id }}
+                    </td>
+
+
+                    <!-- TÊN THƯƠNG HIỆU -->
+
+                    <td>
+
+                        <div class="d-flex
+                                    align-items-center gap-3">
+
+                            <div class="brand-icon">
+
+                                <i class="bi bi-tag"></i>
+
+                            </div>
+
+                            <span class="brand-name">
+
+                                {{ brand.name }}
+
+                            </span>
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- SỐ LƯỢNG SẢN PHẨM -->
+
+                    <td>
+
+                        <span class="brand-count">
+
+                            {{ brand.product_set.count }}
+
+                            sản phẩm
+
+                        </span>
+
+                    </td>
+
+
+                    <!-- THAO TÁC -->
+
+                    <td>
+
+                        <div class="d-flex gap-2">
+
+
+                            <!-- NÚT SỬA -->
+
+                            <button type="button"
+                                    class="btn btn-outline-gold
+                                           action-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editModal"
+                                    data-id="{{ brand.id }}"
+                                    data-name="{{ brand.name }}"
+                                    title="Sửa thương hiệu">
+
+                                <i class="bi bi-pencil-square"></i>
+
+                            </button>
+
+
+                            <!-- NÚT XÓA -->
+
+                            <button type="button"
+                                    class="btn btn-outline-danger
+                                           action-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteModal"
+                                    data-id="{{ brand.id }}"
+                                    data-name="{{ brand.name }}"
+                                    data-count="{{ brand.product_set.count }}"
+                                    title="Xóa thương hiệu">
+
+                                <i class="bi bi-trash"></i>
+
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="4"
+                        class="text-center py-5">
+
+                        <i class="bi bi-tags
+                                  text-secondary fs-1"></i>
+
+                        <h6 class="mt-3">
+
+                            Chưa có thương hiệu nào
+
+                        </h6>
+
+                        <p class="text-secondary">
+
+                            Hãy thêm thương hiệu mới
+                            bằng biểu mẫu bên trên.
+
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+
+                <!-- KHÔNG TÌM THẤY -->
+
+                <tr id="noSearchResult"
+                    style="display: none;">
+
+                    <td colspan="4"
+                        class="text-center py-5">
+
+                        <i class="bi bi-search
+                                  text-secondary fs-1"></i>
+
+                        <h6 class="mt-3">
+
+                            Không tìm thấy thương hiệu
+
+                        </h6>
+
+                        <p class="text-secondary">
+
+                            Vui lòng thử từ khóa khác.
+
+                        </p>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- MODAL CHỈNH SỬA THƯƠNG HIỆU -->
+
+<div class="modal fade"
+     id="editModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold">
+
+                    Chỉnh sửa thương hiệu
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+
+                </button>
+
+            </div>
+
+            <form method="POST"
+                  id="editForm">
+
+                {% csrf_token %}
+
+                <div class="modal-body p-4">
+
+                    <div class="modal-edit-icon">
+
+                        <i class="bi bi-pencil-square"></i>
+
+                    </div>
+
+                    <h5 class="text-center fw-bold mb-4">
+
+                        Cập nhật thông tin thương hiệu
+
+                    </h5>
+
+                    <label for="editBrandName"
+                           class="form-label fw-semibold">
+
+                        Tên thương hiệu
+
+                        <span class="text-danger">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           name="name"
+                           id="editBrandName"
+                           class="form-control"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+
+                        Hủy bỏ
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-gold">
+
+                        <i class="bi bi-save me-2"></i>
+
+                        Lưu thay đổi
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- MODAL XÁC NHẬN XÓA -->
+
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold">
+
+                    Xác nhận xóa thương hiệu
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+
+                </button>
+
+            </div>
+
+            <div class="modal-body text-center p-4">
+
+                <div class="modal-warning-icon">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                </div>
+
+                <h4 class="fw-bold mb-3">
+
+                    Bạn muốn xóa thương hiệu?
+
+                </h4>
+
+                <p class="text-secondary">
+
+                    Vui lòng kiểm tra thông tin
+                    trước khi xác nhận xóa.
+
+                </p>
+
+                <div class="bg-light rounded-3 p-3 mb-3">
+
+                    <strong id="deleteBrandName"></strong>
+
+                    <p class="text-secondary mb-0 mt-2">
+
+                        Số sản phẩm:
+
+                        <span id="deleteProductCount"></span>
+
+                    </p>
+
+                </div>
+
+
+                <!-- CẢNH BÁO -->
+
+                <div id="deleteWarning"
+                     class="alert alert-warning text-start"
+                     style="display: none;">
+
+                    <i class="bi bi-exclamation-circle me-1"></i>
+
+                    Không thể xóa thương hiệu đang chứa
+                    sản phẩm. Hãy chuyển sản phẩm sang
+                    thương hiệu khác trước khi xóa.
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer justify-content-center">
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+
+                    Giữ thương hiệu
+
+                </button>
+
+                <form method="POST"
+                      id="deleteForm">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            id="confirmDelete"
+                            class="btn btn-danger">
+
+                        <i class="bi bi-trash me-2"></i>
+
+                        Xác nhận xóa
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    // TÌM KIẾM THƯƠNG HIỆU
+
+    const searchBrand =
+        document.getElementById("searchBrand");
+
+    searchBrand.addEventListener("input", function() {
+
+        const keyword =
+            this.value.trim().toLowerCase();
+
+        const rows =
+            document.querySelectorAll(".brand-row");
+
+        let visibleCount = 0;
+
+        rows.forEach(function(row) {
+
+            const name =
+                row.querySelector(".brand-name")
+                   .textContent
+                   .trim()
+                   .toLowerCase();
+
+            if (name.includes(keyword)) {
+
+                row.style.display = "";
+
+                visibleCount++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+        document.getElementById("noSearchResult")
+                .style.display =
+                    rows.length > 0 && visibleCount === 0
+                    ? ""
+                    : "none";
+
+    });
+
+
+    // CHỈNH SỬA THƯƠNG HIỆU
+
+    const editModal =
+        document.getElementById("editModal");
+
+    editModal.addEventListener("show.bs.modal", function(event) {
+
+        const button = event.relatedTarget;
+
+        const brandId =
+            button.getAttribute("data-id");
+
+        const brandName =
+            button.getAttribute("data-name");
+
+        document.getElementById("editBrandName").value =
+            brandName;
+
+        document.getElementById("editForm").action =
+            "/management/brands/edit/" +
+            brandId + "/";
+
+    });
+
+
+    // XÓA THƯƠNG HIỆU
+
+    const deleteModal =
+        document.getElementById("deleteModal");
+
+    deleteModal.addEventListener("show.bs.modal", function(event) {
+
+        const button = event.relatedTarget;
+
+        const brandId =
+            button.getAttribute("data-id");
+
+        const brandName =
+            button.getAttribute("data-name");
+
+        const productCount =
+            Number(button.getAttribute("data-count"));
+
+        document.getElementById("deleteBrandName")
+                .textContent = brandName;
+
+        document.getElementById("deleteProductCount")
+                .textContent = productCount;
+
+        document.getElementById("deleteForm").action =
+            "/management/brands/delete/" +
+            brandId + "/";
+
+
+        // KIỂM TRA SẢN PHẨM THUỘC THƯƠNG HIỆU
+
+        const warning =
+            document.getElementById("deleteWarning");
+
+        const confirmButton =
+            document.getElementById("confirmDelete");
+
+        if (productCount > 0) {
+
+            warning.style.display = "block";
+
+            confirmButton.disabled = true;
+
+        } else {
+
+            warning.style.display = "none";
+
+            confirmButton.disabled = false;
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

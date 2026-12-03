@@ -1,0 +1,711 @@
+{% extends 'management/base.html' %}
+
+{% block title %}
+    {% if product %}
+        Chỉnh sửa sản phẩm
+    {% else %}
+        Thêm sản phẩm
+    {% endif %}
+    - Watch Store
+{% endblock %}
+
+{% block header %}
+    Quản lý sản phẩm
+{% endblock %}
+
+{% block active_products %}active{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .form-section-title {
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #222;
+    }
+
+    .form-section-title i {
+        color: #b9972d;
+        margin-right: 8px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 9px;
+        color: #333;
+    }
+
+    .required {
+        color: #dc3545;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 46px;
+        border-radius: 7px;
+        border: 1px solid #ddd;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #b9972d;
+        box-shadow: 0 0 0 3px rgba(185, 151, 45, 0.12);
+    }
+
+    textarea.form-control {
+        min-height: 180px;
+        resize: vertical;
+    }
+
+    .image-preview-box {
+        background: #f8f8f8;
+        border: 2px dashed #ddd;
+        border-radius: 12px;
+        min-height: 280px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .image-preview-box img {
+        max-width: 100%;
+        max-height: 280px;
+        object-fit: contain;
+        border-radius: 8px;
+    }
+
+    .image-placeholder {
+        color: #aaa;
+    }
+
+    .image-placeholder i {
+        font-size: 60px;
+    }
+
+    .form-note {
+        font-size: 13px;
+        color: #888;
+        margin-top: 8px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .form-actions .btn {
+        padding: 12px 24px;
+    }
+
+    .breadcrumb-link {
+        color: #b9972d;
+        text-decoration: none;
+    }
+
+    .breadcrumb-link:hover {
+        color: #92751e;
+    }
+
+</style>
+
+
+<!-- ĐƯỜNG DẪN -->
+
+<div class="mb-3">
+
+    <a href="/management/products/"
+       class="breadcrumb-link">
+
+        <i class="bi bi-arrow-left me-1"></i>
+        Quản lý sản phẩm
+
+    </a>
+
+    <span class="text-secondary mx-2">/</span>
+
+    <span class="text-secondary">
+
+        {% if product %}
+            Chỉnh sửa sản phẩm
+        {% else %}
+            Thêm sản phẩm
+        {% endif %}
+
+    </span>
+
+</div>
+
+
+<!-- TIÊU ĐỀ -->
+
+<div class="mb-4">
+
+    <h1 class="page-title">
+
+        {% if product %}
+
+            CHỈNH SỬA SẢN PHẨM
+
+        {% else %}
+
+            THÊM SẢN PHẨM MỚI
+
+        {% endif %}
+
+    </h1>
+
+    <p class="text-secondary">
+
+        {% if product %}
+
+            Cập nhật thông tin sản phẩm trong cửa hàng.
+
+        {% else %}
+
+            Nhập thông tin để thêm đồng hồ mới vào cửa hàng.
+
+        {% endif %}
+
+    </p>
+
+</div>
+
+
+<!-- THÔNG BÁO -->
+
+{% for message in messages %}
+
+<div class="alert
+    {% if message.tags == 'error' %}
+        alert-danger
+    {% else %}
+        alert-{{ message.tags|default:'info' }}
+    {% endif %}
+    alert-dismissible fade show">
+
+    {{ message }}
+
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="alert">
+    </button>
+
+</div>
+
+{% endfor %}
+
+
+<!-- FORM SẢN PHẨM -->
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <div class="row g-4">
+
+        <!-- CỘT THÔNG TIN SẢN PHẨM -->
+
+        <div class="col-lg-8">
+
+            <div class="management-card">
+
+                <h5 class="form-section-title">
+
+                    <i class="bi bi-clipboard-list"></i>
+
+                    Thông tin sản phẩm
+
+                </h5>
+
+                <hr class="mb-4">
+
+
+                <!-- TÊN SẢN PHẨM -->
+
+                <div class="mb-4">
+
+                    <label for="name" class="form-label">
+
+                        Tên sản phẩm
+
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           id="name"
+                           name="name"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Ví dụ: Casio MTP-1302"
+                           value="{{ product.name|default:'' }}"
+                           required>
+
+                    <div class="form-note">
+                        Nhập tên đầy đủ của sản phẩm.
+                    </div>
+
+                </div>
+
+
+                <div class="row">
+
+
+                    <!-- DANH MỤC -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <label for="category"
+                               class="form-label">
+
+                            Danh mục
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <select name="category"
+                                id="category"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                -- Chọn danh mục --
+                            </option>
+
+                            {% for category in categories %}
+
+                            <option value="{{ category.id }}"
+
+                                {% if product.category_id == category.id %}
+                                    selected
+                                {% endif %}>
+
+                                {{ category.name }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- THƯƠNG HIỆU -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <label for="brand"
+                               class="form-label">
+
+                            Thương hiệu
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <select name="brand"
+                                id="brand"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                -- Chọn thương hiệu --
+                            </option>
+
+                            {% for brand in brands %}
+
+                            <option value="{{ brand.id }}"
+
+                                {% if product.brand_id == brand.id %}
+                                    selected
+                                {% endif %}>
+
+                                {{ brand.name }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- GIÁ BÁN -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <label for="price"
+                               class="form-label">
+
+                            Giá bán
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <div class="input-group">
+
+                            <input type="number"
+                                   id="price"
+                                   name="price"
+                                   class="form-control"
+                                   min="0"
+                                   max="999999999999"
+                                   step="1"
+                                   value="{{ product.price|default_if_none:''|stringformat:'f' }}"
+                                   placeholder="1500000"
+                                   required>
+
+                            <span class="input-group-text">
+                                VNĐ
+                            </span>
+
+                        </div>
+
+                        <div class="form-note">
+                            Nhập giá không có dấu phân cách.
+                        </div>
+
+                    </div>
+
+
+                    <!-- TỒN KHO -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <label for="stock"
+                               class="form-label">
+
+                            Số lượng tồn kho
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <input type="number"
+                               id="stock"
+                               name="stock"
+                               class="form-control"
+                               min="0"
+                               step="1"
+                               value="{{ product.stock|default_if_none:'0' }}"
+                               placeholder="20"
+                               required>
+
+                        <div class="form-note">
+                            Số lượng sản phẩm hiện có trong kho.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MÔ TẢ -->
+
+                <div class="mb-3">
+
+                    <label for="description"
+                           class="form-label">
+
+                        Mô tả sản phẩm
+
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <textarea name="description"
+                              id="description"
+                              class="form-control"
+                              placeholder="Nhập thông tin chi tiết về đồng hồ..."
+                              required>{{ product.description|default:'' }}</textarea>
+
+                    <div class="form-note">
+
+                        Có thể nhập chất liệu, kích thước,
+                        khả năng chống nước, bộ máy và
+                        các đặc điểm nổi bật.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CỘT HÌNH ẢNH -->
+
+        <div class="col-lg-4">
+
+            <div class="management-card">
+
+                <h5 class="form-section-title">
+
+                    <i class="bi bi-image"></i>
+
+                    Hình ảnh sản phẩm
+
+                </h5>
+
+                <hr class="mb-4">
+
+
+                <!-- URL HÌNH ẢNH -->
+
+                <div class="mb-4">
+
+                    <label for="image"
+                           class="form-label">
+
+                        Đường dẫn hình ảnh
+
+                    </label>
+
+                    <input type="url"
+                           name="image"
+                           id="image"
+                           maxlength="200"
+                           class="form-control"
+                           value="{{ product.image|default:'' }}"
+                           placeholder="https://res.cloudinary.com/...">
+
+                    <div class="form-note">
+
+                        Dán đường dẫn ảnh từ Cloudinary
+                        vào ô bên trên.
+
+                    </div>
+
+                </div>
+
+
+                <!-- XEM TRƯỚC -->
+
+                <div class="image-preview-box">
+
+                    <img id="previewImage"
+                         alt="Hình ảnh sản phẩm"
+                         style="display: none;">
+
+                    <div id="imagePlaceholder"
+                         class="image-placeholder">
+
+                        <i class="bi bi-image"></i>
+
+                        <p class="mt-3 mb-0">
+                            Chưa có hình ảnh
+                        </p>
+
+                        <small>
+                            Nhập URL để xem trước
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LỖI HÌNH ẢNH -->
+
+                <div id="imageError"
+                     class="alert alert-danger mt-3"
+                     style="display: none;">
+
+                    <i class="bi bi-exclamation-circle"></i>
+
+                    Không thể tải hình ảnh.
+                    Vui lòng kiểm tra đường dẫn.
+
+                </div>
+
+
+                <!-- CLOUDINARY -->
+
+                <a href="https://cloudinary.com/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-outline-gold w-100 mt-4">
+
+                    <i class="bi bi-cloud-upload me-2"></i>
+
+                    Mở Cloudinary
+
+                </a>
+
+            </div>
+
+
+            <!-- LƯU Ý -->
+
+            <div class="management-card">
+
+                <h5 class="form-section-title">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    Lưu ý
+
+                </h5>
+
+                <p class="text-secondary small">
+
+                    Hãy kiểm tra thông tin sản phẩm
+                    trước khi lưu.
+
+                </p>
+
+                <p class="text-secondary small">
+
+                    Sản phẩm có tồn kho bằng 0 sẽ
+                    được hiển thị là hết hàng.
+
+                </p>
+
+                <p class="text-secondary small mb-0">
+
+                    Sản phẩm có tồn kho từ 1 đến 5
+                    sẽ được cảnh báo sắp hết hàng.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CÁC NÚT CHỨC NĂNG -->
+
+    <div class="form-actions">
+
+        <a href="/management/products/"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Quay lại
+
+        </a>
+
+        <button type="submit"
+                class="btn btn-gold">
+
+            <i class="bi bi-save me-2"></i>
+
+            {% if product %}
+
+                Lưu thay đổi
+
+            {% else %}
+
+                Thêm sản phẩm
+
+            {% endif %}
+
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    const imageInput = document.getElementById("image");
+
+    const previewImage = document.getElementById("previewImage");
+
+    const imagePlaceholder = document.getElementById("imagePlaceholder");
+
+    const imageError = document.getElementById("imageError");
+
+    let previewTimer;
+
+
+    // XEM TRƯỚC HÌNH ẢNH
+
+    function updateImagePreview() {
+
+        const url = imageInput.value.trim();
+
+        imageError.style.display = "none";
+
+        previewImage.style.display = "none";
+
+        imagePlaceholder.style.display = "block";
+
+        if (!url) {
+
+            previewImage.removeAttribute("src");
+
+            return;
+
+        }
+
+        previewImage.src = url;
+
+    }
+
+
+    // HÌNH ẢNH TẢI THÀNH CÔNG
+
+    previewImage.addEventListener("load", function() {
+
+        previewImage.style.display = "block";
+
+        imagePlaceholder.style.display = "none";
+
+        imageError.style.display = "none";
+
+    });
+
+
+    // HÌNH ẢNH BỊ LỖI
+
+    previewImage.addEventListener("error", function() {
+
+        previewImage.style.display = "none";
+
+        imagePlaceholder.style.display = "block";
+
+        imageError.style.display = "block";
+
+    });
+
+
+    // CHỜ NGƯỜI DÙNG NHẬP XONG URL
+
+    imageInput.addEventListener("input", function() {
+
+        clearTimeout(previewTimer);
+
+        previewTimer = setTimeout(updateImagePreview, 500);
+
+    });
+
+
+    // HIỂN THỊ ẢNH KHI CHỈNH SỬA
+
+    updateImagePreview();
+
+</script>
+
+{% endblock %}

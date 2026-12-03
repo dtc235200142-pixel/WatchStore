@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 
+
 class Category(models.Model):
     name = models.CharField(max_length=100)
 
@@ -17,29 +18,42 @@ class Brand(models.Model):
 
 class Product(models.Model):
     name = models.CharField(max_length=200)
+
     category = models.ForeignKey(
-        Category, on_delete=models.PROTECT
+        Category,
+        on_delete=models.PROTECT
     )
+
     brand = models.ForeignKey(
-        Brand, on_delete=models.PROTECT
+        Brand,
+        on_delete=models.PROTECT
     )
+
     price = models.DecimalField(
-        max_digits=12, decimal_places=0
+        max_digits=12,
+        decimal_places=0
     )
+
     stock = models.PositiveIntegerField(default=0)
+
     description = models.TextField()
+
     image = models.URLField(blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.name
 
+
 class Order(models.Model):
+
     STATUS_CHOICES = [
         ('pending', 'Chờ xác nhận'),
         ('confirmed', 'Đã xác nhận'),
         ('shipping', 'Đang giao hàng'),
         ('completed', 'Hoàn thành'),
+        ('cancelled', 'Đã hủy'),
     ]
 
     user = models.ForeignKey(
@@ -48,7 +62,9 @@ class Order(models.Model):
     )
 
     full_name = models.CharField(max_length=200)
+
     phone = models.CharField(max_length=20)
+
     address = models.TextField()
 
     total_amount = models.DecimalField(
@@ -71,6 +87,7 @@ class Order(models.Model):
 
 
 class OrderDetail(models.Model):
+
     order = models.ForeignKey(
         Order,
         on_delete=models.CASCADE,

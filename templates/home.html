@@ -1,243 +1,763 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="vi">   
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
-    <title>Watch Store</title>
+    <title>Watch Store - Đồng hồ chính hãng</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
     <link rel="stylesheet"
           href="{% static 'css/style.css' %}">
-<link rel="stylesheet" href="{% static 'css/chatbot.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/chatbot.css' %}">
+
+    <style>
+
+        body {
+            background-color: #f2f2f2;
+            font-family: Arial, sans-serif;
+        }
+
+        /* THANH QUẢNG CÁO */
+
+        .top-promotion {
+            background: #171717;
+            color: #d4af37;
+            text-align: center;
+            padding: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* HEADER */
+
+        .main-header {
+            background: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .store-logo {
+            color: #b89225;
+            font-size: 28px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .header-search {
+            display: flex;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .header-search input {
+            border-radius: 8px 0 0 8px;
+            height: 45px;
+        }
+
+        .search-button {
+            background: #b89225;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .header-action {
+            color: #333;
+            text-decoration: none;
+            text-align: center;
+            background: transparent;
+            border: none;
+            min-width: 75px;
+        }
+
+        .header-action i {
+            font-size: 25px;
+            display: block;
+        }
+
+        .header-action span {
+            font-size: 13px;
+        }
+
+        .header-action:hover {
+            color: #b89225;
+        }
+
+        /* MENU TÀI KHOẢN */
+
+        .account-menu {
+            width: 250px;
+            padding: 15px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-radius: 10px;
+        }
+
+        .account-login {
+            background: #b89225;
+            color: white;
+            border: none;
+        }
+
+        .account-login:hover {
+            background: #98751b;
+            color: white;
+        }
+
+        /* MENU DANH MỤC */
+
+        .category-nav {
+            background: #202020;
+            padding: 13px 0;
+        }
+
+        .category-nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .category-nav a:hover {
+            color: #d4af37;
+        }
+
+        /* BANNER */
+
+        .hero-banner {
+            min-height: 340px;
+            border-radius: 12px;
+            background: linear-gradient(120deg, #111, #393939);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 45px;
+        }
+
+        .hero-banner h1 {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: clamp(28px, 5vw, 48px);
+        }
+
+        .hero-banner h3 {
+            margin: 15px 0;
+        }
+
+        .hero-banner p {
+            color: #ddd;
+        }
+
+        .side-banner {
+            min-height: 164px;
+            border-radius: 12px;
+            padding: 25px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .side-banner h2 {
+            font-weight: bold;
+        }
+
+        .side-banner a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .side-banner-one {
+            background: linear-gradient(120deg, #97721a, #d4af37);
+        }
+
+        .side-banner-two {
+            background: linear-gradient(120deg, #151515, #555);
+        }
+
+        /* ================================= */
+        /* DANH MỤC TRƯỢT NGANG              */
+        /* ================================= */
+
+        .category-slider {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .category-viewport {
+            width: 100%;
+            min-width: 0;
+            overflow: hidden;
+            padding: 8px 0;
+        }
+
+        .category-track {
+            display: flex;
+            gap: 16px;
+            flex-wrap: nowrap;
+            will-change: transform;
+        }
+
+        .category-item {
+            flex: 0 0 calc((100% - 48px) / 4);
+            min-width: 0;
+        }
+
+        .quick-category {
+            background: white;
+            border-radius: 12px;
+            text-align: center;
+            min-height: 135px;
+            height: 100%;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            transition: 0.3s;
+            overflow: hidden;
+        }
+
+        .quick-category:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+        }
+
+        .quick-category i {
+            font-size: 32px;
+            color: #b89225;
+        }
+
+        .quick-category a {
+            color: #333;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 135px;
+            height: 100%;
+            padding: 20px 10px;
+        }
+
+        .quick-category h6 {
+            margin-top: 12px;
+            margin-bottom: 0;
+            font-size: 15px;
+        }
+
+        .quick-category:hover h6 {
+            color: #b89225;
+        }
+
+        /* NÚT MŨI TÊN DANH MỤC */
+
+        .category-arrow {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border: 1px solid #ddd;
+            border-radius: 50%;
+            background: white;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .category-arrow:hover {
+            background: #b89225;
+            color: white;
+            border-color: #b89225;
+        }
+
+        .category-arrow:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* ================================= */
+        /* GIAO DIỆN SẢN PHẨM MỚI            */
+        /* ================================= */
+
+        .product-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .product-heading {
+            font-size: 21px;
+            font-weight: bold;
+            border-left: 4px solid #b89225;
+            padding-left: 10px;
+            margin-bottom: 20px;
+        }
+
+        #products .product-card {
+            border: 1px solid #e9e9e9;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            transition: 0.25s;
+        }
+
+        #products .product-card:hover {
+            transform: translateY(-4px);
+            border-color: #d4af37;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.10);
+        }
+
+        /* HÌNH ẢNH SẢN PHẨM */
+
+        #products .product-image {
+            width: 100%;
+            height: 160px;
+            object-fit: contain;
+            padding: 10px;
+            background: white;
+        }
+
+        #products .no-image {
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #f5f5f5;
+            color: #aaa;
+            font-size: 12px;
+            gap: 6px;
+        }
+
+        #products .no-image i {
+            font-size: 32px;
+        }
+
+        /* THÔNG TIN SẢN PHẨM */
+
+        #products .product-card .card-body {
+            padding: 10px 12px 12px;
+        }
+
+        #products .product-card .brand {
+            color: #999;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        #products .product-card h5 {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #222;
+            margin-bottom: 6px;
+            min-height: 40px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        #products .product-card .price {
+            color: #b89225;
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        #products .product-description {
+            font-size: 12px;
+            line-height: 1.4;
+            color: #777;
+            margin-bottom: 7px;
+            min-height: 34px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        #products .stock-status {
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        #products .product-card .btn {
+            font-size: 12px;
+            padding: 7px 8px;
+            border-radius: 5px;
+        }
+
+        #products .product-card .btn-dark:hover {
+            background: #b89225;
+            border-color: #b89225;
+        }
+
+        /* BỘ LỌC SẢN PHẨM */
+
+        #products .form-control,
+        #products .form-select {
+            font-size: 13px;
+            min-height: 36px;
+        }
+
+        .filter-button {
+            font-size: 13px;
+            min-height: 36px;
+        }
+
+        .product-count {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+
+        /* ================================= */
+        /* PHÂN TRANG                        */
+        /* ================================= */
+
+        .product-pagination {
+            margin-top: 25px;
+        }
+
+        .product-pagination .pagination {
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .product-pagination .page-link {
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-width: 36px;
+            text-align: center;
+            padding: 7px 12px;
+            font-size: 14px;
+        }
+
+        .product-pagination .page-link:hover {
+            background: #f8f2df;
+            border-color: #b89225;
+            color: #b89225;
+        }
+
+        .product-pagination .page-item.active .page-link {
+            background: #b89225;
+            border-color: #b89225;
+            color: white;
+        }
+
+        .product-pagination .page-item.disabled .page-link {
+            color: #bbb;
+            background: #f5f5f5;
+        }
+
+        /* FOOTER */
+
+        .store-footer {
+            background: #151515;
+            color: #ddd;
+            padding: 40px 0;
+            margin-top: 40px;
+        }
+
+        .store-footer h4,
+        .store-footer h5 {
+            color: #d4af37;
+        }
+
+        .store-footer a {
+            color: #ddd;
+            text-decoration: none;
+        }
+
+        /* GIAO DIỆN ĐIỆN THOẠI */
+
+        @media (max-width: 767.98px) {
+
+            .store-logo {
+                font-size: 22px;
+            }
+
+            .header-search {
+                order: 3;
+                width: 100%;
+                flex-basis: 100%;
+            }
+
+            .hero-banner {
+                min-height: 280px;
+                padding: 25px;
+            }
+
+            .product-section {
+                padding: 12px;
+            }
+
+            .product-heading {
+                font-size: 18px;
+            }
+
+            #products .product-image,
+            #products .no-image {
+                height: 135px;
+            }
+
+            #products .product-card .card-body {
+                padding: 8px;
+            }
+
+            #products .product-card h5 {
+                font-size: 13px;
+                min-height: 37px;
+            }
+
+            #products .product-card .price {
+                font-size: 15px;
+            }
+
+            #products .product-card .btn {
+                font-size: 11px;
+            }
+
+            .category-track {
+                gap: 12px;
+            }
+
+            .category-item {
+                flex: 0 0 calc((100% - 12px) / 2);
+            }
+
+            .category-slider {
+                gap: 6px;
+            }
+
+            .category-arrow {
+                width: 30px;
+                height: 30px;
+                font-size: 15px;
+            }
+
+            .quick-category,
+            .quick-category a {
+                min-height: 115px;
+            }
+
+            .quick-category h6 {
+                font-size: 13px;
+            }
+        }
+    /* LIÊN KẾT TRANG CHI TIẾT SẢN PHẨM */
+
+#products .product-image-link {
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+#products .product-image-link img {
+    transition: transform 0.3s ease;
+}
+
+#products .product-image-link:hover img {
+    transform: scale(1.05);
+}
+
+#products .product-name-link {
+    color: #222;
+    text-decoration: none;
+    transition: color 0.2s ease;
+    cursor: pointer;
+}
+
+#products .product-name-link:hover {
+    color: #b89225;
+}
+    </style>
 </head>
 
 <body>
 
-<!-- MENU -->
-<nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="/">
-            WATCH STORE
-        </a>
+<!-- THANH QUẢNG CÁO -->
 
-        <div class="d-flex gap-3 align-items-center flex-wrap">
-
-    <a href="{% url 'home' %}" class="text-white">
-        Trang chủ
-    </a>
-
-    <a href="#products" class="text-white">
-        Sản phẩm
-    </a>
-    <a href="{% url 'cart' %}" class="text-white">
-    🛒 Giỏ hàng
-    </a>
-    {% if user.is_authenticated %}
-    <a href="{% url 'orders' %}" class="text-white">
-    Đơn hàng của tôi
-    </a>
-
-        <span class="text-warning">
-            Xin chào, {{ user.username }}
-        </span>
-
-        {% if user.is_staff %}
-
-    <a href="/admin/" class="text-white">
-        Quản trị
-    </a>
-
-    <a href="{% url 'dashboard' %}"
-       class="text-warning">
-
-        📊 Dashboard
-
-    </a>
-
-{% endif %}
-
-        <form method="POST"
-              action="{% url 'logout' %}">
-
-            {% csrf_token %}
-
-            <button class="btn btn-outline-light btn-sm">
-                Đăng xuất
-            </button>
-
-        </form>
-
-    {% else %}
-
-        <a href="{% url 'login' %}"
-           class="text-white">
-            Đăng nhập
-        </a>
-
-        <a href="{% url 'register' %}"
-           class="text-white">
-            Đăng ký
-        </a>
-
-    {% endif %}
-
+<div class="top-promotion">
+    WATCH STORE - ĐẲNG CẤP TRONG TỪNG KHOẢNH KHẮC
 </div>
-    </div>
-</nav>
 
-<!-- BANNER -->
-<section class="banner">
-    <h1>WATCH STORE</h1>
+<!-- HEADER -->
 
-    <h3>Đẳng cấp trong từng khoảnh khắc</h3>
+<header class="main-header">
 
-    <p>Khám phá bộ sưu tập đồng hồ sang trọng</p>
+    <div class="container">
 
-    <a href="#products" class="btn btn-gold">
-        Khám phá ngay
-    </a>
-</section>
+        <div class="d-flex align-items-center gap-4 flex-wrap">
 
-<!-- SẢN PHẨM -->
-<div class="container py-5" id="products">
+            <!-- LOGO -->
 
-    <h2 class="section-title">
-        DANH SÁCH ĐỒNG HỒ
-    </h2>
+            <a href="{% url 'home' %}"
+               class="store-logo">
 
-    <!-- TÌM KIẾM -->
-    <form method="GET" class="row g-3 mb-5">
+                <i class="bi bi-watch"></i>
+                WATCH STORE
 
-        <div class="col-md-4">
-            <input type="text"
-                   name="q"
-                   value="{{ keyword }}"
-                   class="form-control"
-                   placeholder="Tìm kiếm đồng hồ">
-        </div>
+            </a>
 
-        <div class="col-md-3">
-            <select name="category" class="form-select">
-                <option value="">Tất cả danh mục</option>
+            <!-- THANH TÌM KIẾM -->
 
-                {% for c in categories %}
-                <option value="{{ c.id }}"
-                    {% if selected_category == c.id|stringformat:"s" %}
-                    selected
-                    {% endif %}>
-                    {{ c.name }}
-                </option>
-                {% endfor %}
+            <form method="GET"
+                  action="{% url 'home' %}#products"
+                  class="header-search">
 
-            </select>
-        </div>
+                <input type="text"
+                       name="q"
+                       value="{{ keyword }}"
+                       class="form-control"
+                       placeholder="Bạn muốn tìm đồng hồ nào?">
 
-        <div class="col-md-3">
-            <select name="brand" class="form-select">
-                <option value="">Tất cả thương hiệu</option>
+                <button type="submit"
+                        class="search-button"
+                        aria-label="Tìm kiếm">
 
-                {% for b in brands %}
-                <option value="{{ b.id }}"
-                    {% if selected_brand == b.id|stringformat:"s" %}
-                    selected
-                    {% endif %}>
-                    {{ b.name }}
-                </option>
-                {% endfor %}
+                    <i class="bi bi-search"></i>
 
-            </select>
-        </div>
+                </button>
 
-        <div class="col-md-2">
-            <button class="btn btn-dark w-100">
-                Tìm kiếm
-            </button>
-        </div>
+            </form>
 
-    </form>
+            <!-- GIỎ HÀNG -->
 
-    <!-- DANH SÁCH SẢN PHẨM -->
-    <div class="row">
+            <a href="{% url 'cart' %}"
+               class="header-action">
 
-        {% for product in products %}
+                <i class="bi bi-cart3"></i>
+                <span>Giỏ hàng</span>
 
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            </a>
 
-            <div class="card product-card h-100">
+            <!-- TÀI KHOẢN -->
 
-                {% if product.image %}
+            <div class="dropdown">
 
-                <img src="{{ product.image }}"
-                     class="product-image"
-                     alt="{{ product.name }}">
+                <button class="header-action"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
 
-                {% else %}
+                    <i class="bi bi-person-circle"></i>
 
-                <div class="no-image">
-                    Chưa có hình ảnh
-                </div>
+                    {% if user.is_authenticated %}
 
-                {% endif %}
-
-                <div class="card-body text-center">
-
-                    <p class="brand">
-                        {{ product.brand }}
-                    </p>
-
-                    <h5>{{ product.name }}</h5>
-
-                    <p class="price">
-                        {{ product.price }} VNĐ
-                    </p>
-
-                    <p>{{ product.description }}</p>
-
-                    {% if product.stock > 0 %}
-
-                    <p class="text-success">
-                        Còn hàng: {{ product.stock }}
-                    </p>
+                    <span>{{ user.username }}</span>
 
                     {% else %}
 
-                    <p class="text-danger">
-                        Hết hàng
-                    </p>
+                    <span>Tài khoản</span>
 
                     {% endif %}
 
-                    {% if product.stock > 0 %}
+                </button>
 
-<form method="POST"
-      action="{% url 'add_to_cart' product.id %}">
+                <div class="dropdown-menu dropdown-menu-end account-menu">
 
-    {% csrf_token %}
+                    {% if user.is_authenticated %}
 
-    <button type="submit"
-            class="btn btn-dark w-100">
+                    <h6 class="text-center mb-3">
+                        Xin chào, {{ user.username }}
+                    </h6>
 
-        Thêm vào giỏ hàng
+                    <a class="dropdown-item"
+                       href="{% url 'orders' %}">
 
-    </button>
+                        <i class="bi bi-box-seam me-2"></i>
+                        Đơn hàng của tôi
 
-</form>
+                    </a>
 
-{% else %}
+                    {% if user.is_staff %}
 
-<button class="btn btn-secondary w-100"
-        disabled>
+                    <hr>
 
-    Hết hàng
+                    <a href="/admin/"
+                       class="dropdown-item">
 
-</button>
+                        <i class="bi bi-gear me-2"></i>
+                        Quản trị
 
-{% endif %}
+                    </a>
+
+                    <a href="{% url 'dashboard' %}"
+                       class="dropdown-item">
+
+                        <i class="bi bi-bar-chart me-2"></i>
+                        Dashboard
+
+                    </a>
+
+                    {% endif %}
+
+                    <hr>
+
+                    <form method="POST"
+                          action="{% url 'logout' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-outline-danger w-100">
+
+                            <i class="bi bi-box-arrow-right"></i>
+                            Đăng xuất
+
+                        </button>
+
+                    </form>
+
+                    {% else %}
+
+                    <h6 class="text-center mb-3">
+                        Chào mừng đến WatchStore
+                    </h6>
+
+                    <a href="{% url 'login' %}"
+                       class="btn account-login w-100 mb-2">
+
+                        Đăng nhập
+
+                    </a>
+
+                    <a href="{% url 'register' %}"
+                       class="btn btn-outline-dark w-100">
+
+                        Đăng ký tài khoản
+
+                    </a>
+
+                    {% endif %}
 
                 </div>
 
@@ -245,30 +765,1069 @@
 
         </div>
 
-        {% empty %}
+    </div>
 
-        <p class="text-center">
-            Không tìm thấy sản phẩm.
-        </p>
+</header>
+
+<!-- MENU DANH MỤC -->
+
+<nav class="category-nav">
+
+    <div class="container d-flex align-items-center
+                justify-content-center gap-4 flex-wrap">
+
+        <a href="{% url 'home' %}">
+
+            <i class="bi bi-house-door"></i>
+            Trang chủ
+
+        </a>
+
+        <a href="{% url 'home' %}#products">
+            Tất cả sản phẩm
+        </a>
+
+        {% for c in categories %}
+
+        <a href="{% url 'home' %}?category={{ c.id }}#products">
+
+            {{ c.name }}
+
+        </a>
 
         {% endfor %}
+
+        <a href="#brands">
+            Thương hiệu
+        </a>
+
+    </div>
+
+</nav>
+
+<!-- THÔNG BÁO -->
+
+{% if messages %}
+
+<div class="container mt-3">
+
+    {% for message in messages %}
+
+    <div class="alert
+        {% if message.tags == 'error' %}
+        alert-danger
+        {% elif message.tags == 'success' %}
+        alert-success
+        {% else %}
+        alert-info
+        {% endif %}
+        alert-dismissible fade show">
+
+        {{ message }}
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Đóng">
+        </button>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+<!-- BANNER TRANG CHỦ -->
+
+<div class="container mt-4">
+
+    <div class="row g-3">
+
+        <!-- BANNER LỚN -->
+
+        <div class="col-lg-8">
+
+            <div id="watchCarousel"
+                 class="carousel slide"
+                 data-bs-ride="carousel">
+
+                <div class="carousel-indicators">
+
+                    <button type="button"
+                            data-bs-target="#watchCarousel"
+                            data-bs-slide-to="0"
+                            class="active"
+                            aria-label="Banner 1">
+                    </button>
+
+                    <button type="button"
+                            data-bs-target="#watchCarousel"
+                            data-bs-slide-to="1"
+                            aria-label="Banner 2">
+                    </button>
+
+                    <button type="button"
+                            data-bs-target="#watchCarousel"
+                            data-bs-slide-to="2"
+                            aria-label="Banner 3">
+                    </button>
+
+                </div>
+
+                <div class="carousel-inner">
+
+                    <!-- BANNER 1 -->
+
+                    <div class="carousel-item active"
+                         data-bs-interval="4000">
+
+                        <div class="hero-banner">
+
+                            <h1>WATCH STORE</h1>
+
+                            <h3>
+                                Đẳng cấp trong từng khoảnh khắc
+                            </h3>
+
+                            <p>
+                                Khám phá bộ sưu tập đồng hồ sang trọng
+                            </p>
+
+                            <a href="#products"
+                               class="btn btn-warning">
+
+                                Khám phá ngay
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <!-- BANNER 2 -->
+
+                    <div class="carousel-item"
+                         data-bs-interval="4000">
+
+                        <div class="hero-banner">
+
+                            <h1>SMARTWATCH</h1>
+
+                            <h3>Công nghệ trên cổ tay</h3>
+
+                            <p>
+                                Khám phá Apple Watch và Samsung Galaxy Watch
+                            </p>
+
+                            <a href="{% url 'home' %}?q=watch#products"
+                               class="btn btn-warning">
+
+                                Xem sản phẩm
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <!-- BANNER 3 -->
+
+                    <div class="carousel-item"
+                         data-bs-interval="4000">
+
+                        <div class="hero-banner">
+
+                            <h1>TIME & STYLE</h1>
+
+                            <h3>
+                                Khẳng định phong cách riêng
+                            </h3>
+
+                            <p>
+                                Đồng hồ thanh lịch cho mọi khoảnh khắc
+                            </p>
+
+                            <a href="#products"
+                               class="btn btn-warning">
+
+                                Mua sắm ngay
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- NÚT TRÁI BANNER -->
+
+                <button class="carousel-control-prev"
+                        type="button"
+                        data-bs-target="#watchCarousel"
+                        data-bs-slide="prev"
+                        aria-label="Banner trước">
+
+                    <span class="carousel-control-prev-icon">
+                    </span>
+
+                </button>
+
+                <!-- NÚT PHẢI BANNER -->
+
+                <button class="carousel-control-next"
+                        type="button"
+                        data-bs-target="#watchCarousel"
+                        data-bs-slide="next"
+                        aria-label="Banner tiếp theo">
+
+                    <span class="carousel-control-next-icon">
+                    </span>
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- HAI BANNER NHỎ -->
+
+        <div class="col-lg-4">
+
+            <div class="side-banner side-banner-one mb-3">
+
+                <h2>BỘ SƯU TẬP CASIO</h2>
+
+                <p>Phong cách và bền bỉ</p>
+
+                <a href="{% url 'home' %}?q=casio#products">
+
+                    Khám phá ngay →
+
+                </a>
+
+            </div>
+
+            <div class="side-banner side-banner-two">
+
+                <h2>ĐỒNG HỒ THÔNG MINH</h2>
+
+                <p>Hiện đại - Tiện lợi - Năng động</p>
+
+                <a href="{% url 'home' %}?q=watch#products">
+
+                    Xem ngay →
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ===================================== -->
+<!-- DANH MỤC NỔI BẬT TRƯỢT NGANG          -->
+<!-- ===================================== -->
+
+{% if categories %}
+
+<div class="container mt-4">
+
+    <div class="category-slider">
+
+        <!-- NÚT TRÁI -->
+
+        <button type="button"
+                class="category-arrow"
+                id="categoryPrev"
+                aria-label="Danh mục trước"
+                aria-controls="categoryTrack">
+
+            <i class="bi bi-chevron-left"></i>
+
+        </button>
+
+        <!-- DANH MỤC -->
+
+        <div class="category-viewport">
+
+            <div class="category-track"
+                 id="categoryTrack">
+
+                {% for c in categories %}
+
+                <div class="category-item">
+
+                    <div class="quick-category">
+
+                        <a href="{% url 'home' %}?category={{ c.id }}#products">
+
+                            <i class="bi bi-watch"></i>
+
+                            <h6>{{ c.name }}</h6>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- NÚT PHẢI -->
+
+        <button type="button"
+                class="category-arrow"
+                id="categoryNext"
+                aria-label="Danh mục tiếp theo"
+                aria-controls="categoryTrack">
+
+            <i class="bi bi-chevron-right"></i>
+
+        </button>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+<!-- ===================================== -->
+<!-- DANH SÁCH SẢN PHẨM MỚI               -->
+<!-- ===================================== -->
+
+<div class="container mt-4" id="products">
+
+    <div class="product-section">
+
+        <h2 class="product-heading">
+            DANH SÁCH ĐỒNG HỒ
+        </h2>
+
+        <!-- BỘ LỌC -->
+
+        <form method="GET"
+              action="{% url 'home' %}#products"
+              class="row g-2 mb-3">
+
+            <div class="col-md-4">
+
+                <input type="text"
+                       name="q"
+                       value="{{ keyword }}"
+                       class="form-control"
+                       placeholder="Tìm kiếm đồng hồ">
+
+            </div>
+
+            <div class="col-md-3">
+
+                <select name="category"
+                        class="form-select">
+
+                    <option value="">
+                        Tất cả danh mục
+                    </option>
+
+                    {% for c in categories %}
+
+                    <option value="{{ c.id }}"
+                        {% if selected_category == c.id|stringformat:"s" %}
+                        selected
+                        {% endif %}>
+
+                        {{ c.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <select name="brand"
+                        class="form-select">
+
+                    <option value="">
+                        Tất cả thương hiệu
+                    </option>
+
+                    {% for b in brands %}
+
+                    <option value="{{ b.id }}"
+                        {% if selected_brand == b.id|stringformat:"s" %}
+                        selected
+                        {% endif %}>
+
+                        {{ b.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-md-2">
+
+                <button type="submit"
+                        class="btn btn-dark filter-button w-100">
+
+                    <i class="bi bi-search"></i>
+                    Tìm kiếm
+
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- SỐ LƯỢNG SẢN PHẨM -->
+
+        {% if page_obj %}
+
+        <div class="product-count">
+
+            Hiển thị {{ page_obj.start_index }} -
+            {{ page_obj.end_index }}
+            trên {{ page_obj.paginator.count }} sản phẩm
+
+        </div>
+
+        {% endif %}
+
+        <!-- HIỂN THỊ SẢN PHẨM -->
+
+        <div class="row g-3">
+
+            {% for product in products %}
+
+            <div class="col-lg-3 col-md-4 col-6">
+
+                <div class="card product-card h-100">
+
+                    <!-- ẢNH SẢN PHẨM -->
+
+                    <a href="{% url 'product_detail' product.id %}"
+                       class="product-image-link"
+                       aria-label="Xem chi tiết {{ product.name }}">
+
+                        {% if product.image %}
+
+                        <img src="{{ product.image }}"
+                             class="product-image"
+                             alt="{{ product.name }}"
+                             loading="lazy">
+
+                        {% else %}
+
+                        <div class="no-image">
+
+                            <i class="bi bi-image"></i>
+
+                            <span>Chưa có hình ảnh</span>
+
+                        </div>
+
+                        {% endif %}
+
+                    </a>
+
+                    <!-- THÔNG TIN SẢN PHẨM -->
+
+                    <div class="card-body text-center d-flex flex-column">
+
+                        <p class="brand">
+                            {{ product.brand }}
+                        </p>
+
+                        <!-- TÊN SẢN PHẨM -->
+
+                        <h5 title="{{ product.name }}">
+
+                            <a href="{% url 'product_detail' product.id %}"
+                               class="product-name-link">
+
+                                {{ product.name }}
+
+                            </a>
+
+                        </h5>
+
+                        <!-- GIÁ SẢN PHẨM -->
+
+                        <p class="price"
+                           data-price="{{ product.price|stringformat:'s' }}">
+
+                            {{ product.price }} ₫
+
+                        </p>
+
+                        <!-- MÔ TẢ RÚT GỌN -->
+
+                        <p class="product-description"
+                           title="{{ product.description }}">
+
+                            {{ product.description|truncatechars:85 }}
+
+                        </p>
+
+                        <!-- TỒN KHO -->
+
+                        {% if product.stock > 0 %}
+
+                        <p class="stock-status text-success">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Còn hàng: {{ product.stock }}
+
+                        </p>
+
+                        {% else %}
+
+                        <p class="stock-status text-danger">
+
+                            <i class="bi bi-x-circle"></i>
+
+                            Hết hàng
+
+                        </p>
+
+                        {% endif %}
+
+                        <!-- NÚT GIỎ HÀNG -->
+
+                        <div class="mt-auto">
+
+                            {% if product.stock > 0 %}
+
+                            <form method="POST"
+                                  action="{% url 'add_to_cart' product.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-dark w-100">
+
+                                    <i class="bi bi-cart-plus"></i>
+
+                                    Thêm vào giỏ
+
+                                </button>
+
+                            </form>
+
+                            {% else %}
+
+                            <button class="btn btn-secondary w-100"
+                                    disabled>
+
+                                Hết hàng
+
+                            </button>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="col-12 text-center py-5">
+
+                <i class="bi bi-search fs-1 text-muted"></i>
+
+                <p class="mt-3">
+                    Không tìm thấy sản phẩm.
+                </p>
+
+                <a href="{% url 'home' %}#products"
+                   class="btn btn-dark btn-sm">
+
+                    Xem tất cả sản phẩm
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+
+        <!-- ================================= -->
+        <!-- PHÂN TRANG SẢN PHẨM               -->
+        <!-- ================================= -->
+
+        {% if page_obj.has_other_pages %}
+
+        <nav class="product-pagination"
+             aria-label="Phân trang sản phẩm">
+
+            <ul class="pagination justify-content-center">
+
+                <!-- TRANG TRƯỚC -->
+
+                {% if page_obj.has_previous %}
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       aria-label="Trang trước"
+                       href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.previous_page_number }}#products">
+
+                        <i class="bi bi-chevron-left"></i>
+
+                    </a>
+
+                </li>
+
+                {% else %}
+
+                <li class="page-item disabled">
+
+                    <span class="page-link">
+
+                        <i class="bi bi-chevron-left"></i>
+
+                    </span>
+
+                </li>
+
+                {% endif %}
+
+                <!-- SỐ TRANG -->
+
+                {% for num in page_obj.paginator.page_range %}
+
+                {% if page_obj.number == num %}
+
+                <li class="page-item active">
+
+                    <span class="page-link"
+                          aria-current="page">
+
+                        {{ num }}
+
+                    </span>
+
+                </li>
+
+                {% else %}
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ num }}#products">
+
+                        {{ num }}
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+                {% endfor %}
+
+                <!-- TRANG TIẾP THEO -->
+
+                {% if page_obj.has_next %}
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       aria-label="Trang tiếp theo"
+                       href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.next_page_number }}#products">
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                </li>
+
+                {% else %}
+
+                <li class="page-item disabled">
+
+                    <span class="page-link">
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </span>
+
+                </li>
+
+                {% endif %}
+
+            </ul>
+
+            <p class="text-center text-muted small mb-0">
+
+                Trang {{ page_obj.number }}
+                / {{ page_obj.paginator.num_pages }}
+
+            </p>
+
+        </nav>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- THƯƠNG HIỆU -->
+
+<div class="container mt-4" id="brands">
+
+    <div class="product-section">
+
+        <h2 class="product-heading">
+            THƯƠNG HIỆU ĐỒNG HỒ
+        </h2>
+
+        <div class="row g-3">
+
+            {% for b in brands %}
+
+            <div class="col-6 col-md-3 col-lg-2">
+
+                <a href="{% url 'home' %}?brand={{ b.id }}#products"
+                   class="btn btn-outline-dark w-100 py-3">
+
+                    {{ b.name }}
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
 
     </div>
 
 </div>
 
 <!-- FOOTER -->
-<footer>
-    <h4>WATCH STORE</h4>
 
-    <p>Website bán đồng hồ trực tuyến</p>
+<footer class="store-footer">
 
-    <p>Đồ án môn Điện toán đám mây</p>
+    <div class="container">
 
-    <p>Copyright © 2026 Watch Store</p>
+        <div class="row g-4">
+
+            <div class="col-md-4">
+
+                <h4>WATCH STORE</h4>
+
+                <p>
+                    Website bán đồng hồ trực tuyến
+                </p>
+
+                <p>
+                    Đẳng cấp trong từng khoảnh khắc
+                </p>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <h5>HỖ TRỢ KHÁCH HÀNG</h5>
+
+                <p>
+                    <a href="{% url 'home' %}">
+                        Trang chủ
+                    </a>
+                </p>
+
+                <p>
+                    <a href="{% url 'cart' %}">
+                        Giỏ hàng
+                    </a>
+                </p>
+
+                <p>
+                    <a href="{% url 'orders' %}">
+                        Lịch sử đơn hàng
+                    </a>
+                </p>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <h5>THÔNG TIN WEBSITE</h5>
+
+                <p>Đồ án môn Điện toán đám mây</p>
+
+                <p>Python - Django - PostgreSQL</p>
+
+                <p>Render - GitHub - Cloudinary</p>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <p class="text-center mb-0">
+            Copyright © 2026 Watch Store
+        </p>
+
+    </div>
+
 </footer>
+
+<!-- CHATBOT -->
+
 {% include 'chatbot.html' %}
 
-<script src="{% static 'js/chatbot.js' %}"></script>
+<!-- BOOTSTRAP JAVASCRIPT -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<!-- CHATBOT JAVASCRIPT -->
+
+<script src="{% static 'js/chatbot.js' %}">
+</script>
+
+<!-- ====================================== -->
+<!-- ĐỊNH DẠNG GIÁ TIỀN                    -->
+<!-- ====================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const prices = document.querySelectorAll(
+        "#products .price[data-price]"
+    );
+
+    prices.forEach(function (item) {
+
+        const price = Number(item.dataset.price);
+
+        if (Number.isFinite(price)) {
+
+            item.textContent = new Intl.NumberFormat(
+                "vi-VN",
+                {
+                    style: "currency",
+                    currency: "VND"
+                }
+            ).format(price);
+
+        }
+
+    });
+
+});
+
+</script>
+
+<!-- ====================================== -->
+<!-- JAVASCRIPT DANH MỤC TRƯỢT NGANG       -->
+<!-- ====================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const track = document.getElementById("categoryTrack");
+
+    const prevButton = document.getElementById("categoryPrev");
+
+    const nextButton = document.getElementById("categoryNext");
+
+    if (!track || !prevButton || !nextButton) {
+        return;
+    }
+
+    let isMoving = false;
+
+    const duration = 300;
+
+    // Số danh mục hiển thị
+
+    function getVisibleItems() {
+
+        if (window.innerWidth < 768) {
+            return 2;
+        }
+
+        return 4;
+    }
+
+    // Tính khoảng cách trượt
+
+    function getStep() {
+
+        const item = track.firstElementChild;
+
+        if (!item) {
+            return 0;
+        }
+
+        const gap = parseFloat(
+            getComputedStyle(track).columnGap
+        ) || 0;
+
+        return item.getBoundingClientRect().width + gap;
+    }
+
+    // Cập nhật nút điều hướng
+
+    function updateButtons() {
+
+        const canSlide =
+            track.children.length > getVisibleItems();
+
+        prevButton.disabled = !canSlide;
+
+        nextButton.disabled = !canSlide;
+    }
+
+    // Hiệu ứng trượt ngang
+
+    async function slideCategory(direction) {
+
+        if (isMoving) {
+            return;
+        }
+
+        if (track.children.length <= getVisibleItems()) {
+            return;
+        }
+
+        isMoving = true;
+
+        const step = getStep();
+
+        let animation;
+
+        try {
+
+            // TRƯỢT SANG PHẢI
+
+            if (direction === "next") {
+
+                animation = track.animate(
+                    [
+                        {
+                            transform: "translateX(0px)"
+                        },
+                        {
+                            transform: `translateX(-${step}px)`
+                        }
+                    ],
+                    {
+                        duration: duration,
+                        easing: "ease-in-out",
+                        fill: "forwards"
+                    }
+                );
+
+                await animation.finished;
+
+                track.appendChild(
+                    track.firstElementChild
+                );
+
+                animation.cancel();
+
+            }
+
+            // TRƯỢT SANG TRÁI
+
+            else {
+
+                track.insertBefore(
+                    track.lastElementChild,
+                    track.firstElementChild
+                );
+
+                animation = track.animate(
+                    [
+                        {
+                            transform: `translateX(-${step}px)`
+                        },
+                        {
+                            transform: "translateX(0px)"
+                        }
+                    ],
+                    {
+                        duration: duration,
+                        easing: "ease-in-out",
+                        fill: "forwards"
+                    }
+                );
+
+                await animation.finished;
+
+                animation.cancel();
+
+            }
+
+        } finally {
+
+            if (animation) {
+                animation.cancel();
+            }
+
+            isMoving = false;
+
+            updateButtons();
+
+        }
+
+    }
+
+    // SỰ KIỆN NÚT PHẢI
+
+    nextButton.addEventListener("click", function () {
+
+        slideCategory("next");
+
+    });
+
+    // SỰ KIỆN NÚT TRÁI
+
+    prevButton.addEventListener("click", function () {
+
+        slideCategory("prev");
+
+    });
+
+    window.addEventListener("resize", updateButtons);
+
+    updateButtons();
+
+});
+
+</script>
+
 </body>
 </html>

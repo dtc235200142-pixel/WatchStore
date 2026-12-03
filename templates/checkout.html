@@ -1,110 +1,1250 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
-    <title>Đặt hàng - Watch Store</title>
+    <title>Thanh toán - Watch Store</title>
 
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- Chatbot CSS -->
+    <link rel="stylesheet"
+          href="{% static 'css/chatbot.css' %}">
+
+    <style>
+
+        :root {
+            --gold: #b89225;
+            --gold-dark: #987719;
+            --dark: #181818;
+            --background: #f1f1f1;
+            --border: #e5e5e5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            font-family: Arial, Helvetica, sans-serif;
+            color: #222;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* ==============================
+           HEADER
+        ============================== */
+
+        .header {
+            background: var(--dark);
+            padding: 22px 0;
+        }
+
+        .logo {
+            color: var(--gold);
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .logo:hover {
+            color: #d5b34d;
+        }
+
+        .header-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .header-links a {
+            color: white;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .header-links a:hover {
+            color: var(--gold);
+        }
+
+        /* ==============================
+           BREADCRUMB
+        ============================== */
+
+        .breadcrumb-area {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            margin: 22px 0;
+            color: #777;
+        }
+
+        .breadcrumb-area a {
+            color: var(--gold);
+        }
+
+        /* ==============================
+           TIẾN TRÌNH ĐẶT HÀNG
+        ============================== */
+
+        .checkout-progress {
+            background: white;
+            border-radius: 12px;
+            padding: 25px 15px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #999;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .step-number {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #ededed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step.completed {
+            color: #198754;
+        }
+
+        .step.completed .step-number {
+            background: #198754;
+            color: white;
+        }
+
+        .step.active {
+            color: var(--gold);
+        }
+
+        .step.active .step-number {
+            background: var(--gold);
+            color: white;
+        }
+
+        .step-line {
+            height: 2px;
+            width: 100px;
+            background: #e2e2e2;
+            margin: 0 20px;
+        }
+
+        .step-line.completed {
+            background: var(--gold);
+        }
+
+        /* ==============================
+           TIÊU ĐỀ
+        ============================== */
+
+        .page-title {
+            font-size: 25px;
+            font-weight: bold;
+            border-left: 4px solid var(--gold);
+            padding-left: 12px;
+            margin-bottom: 25px;
+        }
+
+        /* ==============================
+           KHUNG NỘI DUNG
+        ============================== */
+
+        .checkout-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--gold);
+            font-size: 21px;
+        }
+
+        .section-divider {
+            border-top: 1px solid var(--border);
+            margin: 25px 0;
+        }
+
+        /* ==============================
+           FORM GIAO HÀNG
+        ============================== */
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        .form-control {
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            min-height: 45px;
+            padding: 11px 14px;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(184, 146, 37, 0.12);
+        }
+
+        .form-control::placeholder {
+            color: #aaa;
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .field-note {
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        /* ==============================
+           PHƯƠNG THỨC THANH TOÁN
+        ============================== */
+
+        .payment-option {
+            border: 1px solid var(--gold);
+            background: #fcfaf2;
+            border-radius: 9px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .payment-radio {
+            color: var(--gold);
+            font-size: 19px;
+        }
+
+        .payment-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            background: #f2e9cb;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .payment-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .payment-description {
+            font-size: 12px;
+            color: #777;
+            line-height: 1.6;
+        }
+
+        /* ==============================
+           THÔNG TIN ĐƠN HÀNG
+        ============================== */
+
+        .order-summary {
+            position: sticky;
+            top: 20px;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 17px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .product-image-box {
+            width: 78px;
+            height: 88px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 5px;
+        }
+
+        .no-image {
+            font-size: 27px;
+            color: #aaa;
+        }
+
+        .product-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .product-brand {
+            color: #999;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #222;
+            overflow-wrap: anywhere;
+            margin-bottom: 6px;
+        }
+
+        .product-quantity {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .product-price {
+            color: var(--gold);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* ==============================
+           TỔNG TIỀN
+        ============================== */
+
+        .summary-details {
+            padding-top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            margin-bottom: 17px;
+        }
+
+        .summary-label {
+            color: #777;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .total-row {
+            border-top: 1px solid var(--border);
+            padding-top: 22px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .total-label {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .total-price {
+            color: var(--gold);
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .order-note {
+            color: #888;
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 18px 0;
+        }
+
+        /* ==============================
+           NÚT ĐẶT HÀNG
+        ============================== */
+
+        .btn-order {
+            background: var(--gold);
+            border: 1px solid var(--gold);
+            color: white;
+            border-radius: 7px;
+            width: 100%;
+            padding: 15px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-order:hover {
+            background: var(--gold-dark);
+            border-color: var(--gold-dark);
+            color: white;
+        }
+
+        .btn-order:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secure-note {
+            text-align: center;
+            font-size: 12px;
+            color: #777;
+            margin-top: 17px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: white;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            border-radius: 7px;
+            font-size: 14px;
+            margin-top: 15px;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background: var(--gold);
+            color: white;
+        }
+
+        /* ==============================
+           DỊCH VỤ HỖ TRỢ
+        ============================== */
+
+        .service-card {
+            background: white;
+            border-radius: 10px;
+            padding: 23px 15px;
+            text-align: center;
+            height: 100%;
+        }
+
+        .service-card i {
+            font-size: 28px;
+            color: var(--gold);
+        }
+
+        .service-card h6 {
+            font-weight: bold;
+            font-size: 14px;
+            margin: 12px 0 7px;
+        }
+
+        .service-card p {
+            font-size: 12px;
+            color: #888;
+            margin: 0;
+        }
+
+        /* ==============================
+           FOOTER
+        ============================== */
+
+        .footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 30px 15px;
+            margin-top: 45px;
+        }
+
+        .footer h5 {
+            color: var(--gold);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .footer p {
+            font-size: 13px;
+            color: #ccc;
+            margin-bottom: 7px;
+        }
+
+        /* ==============================
+           RESPONSIVE
+        ============================== */
+
+        @media (max-width: 991px) {
+
+            .order-summary {
+                position: static;
+            }
+
+            .step-line {
+                width: 55px;
+                margin: 0 12px;
+            }
+
+        }
+
+        @media (max-width: 576px) {
+
+            .header {
+                padding: 17px 0;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            .header-links {
+                gap: 12px;
+            }
+
+            .header-links a {
+                font-size: 12px;
+            }
+
+            .header-links span {
+                display: none;
+            }
+
+            .checkout-progress {
+                padding: 18px 8px;
+            }
+
+            .step {
+                flex-direction: column;
+                gap: 6px;
+                font-size: 11px;
+                text-align: center;
+            }
+
+            .step-number {
+                width: 29px;
+                height: 29px;
+            }
+
+            .step-line {
+                width: 30px;
+                margin: 0 8px 18px;
+            }
+
+            .page-title {
+                font-size: 21px;
+            }
+
+            .checkout-card {
+                padding: 18px;
+            }
+
+            .section-title {
+                font-size: 17px;
+            }
+
+            .total-price {
+                font-size: 22px;
+            }
+
+        }
+
+    </style>
+
 </head>
 
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-        <a href="/" class="navbar-brand">
+<!-- ==============================
+     HEADER
+============================== -->
+
+<header class="header">
+
+    <div class="container d-flex
+                justify-content-between
+                align-items-center">
+
+        <a href="{% url 'home' %}"
+           class="logo">
+
+            <i class="bi bi-smartwatch"></i>
             WATCH STORE
+
         </a>
+
+        <div class="header-links">
+
+            <a href="{% url 'home' %}">
+                <i class="bi bi-house-door"></i>
+                <span>Trang chủ</span>
+            </a>
+
+            <a href="{% url 'cart' %}">
+                <i class="bi bi-cart3"></i>
+                <span>Giỏ hàng</span>
+            </a>
+
+            <a href="{% url 'orders' %}">
+                <i class="bi bi-box-seam"></i>
+                <span>Đơn hàng</span>
+            </a>
+
+        </div>
+
     </div>
-</nav>
 
-<div class="container py-5">
+</header>
 
-    <h2 class="text-warning mb-4">
+
+<main class="container">
+
+    <!-- ĐƯỜNG DẪN -->
+
+    <div class="breadcrumb-area">
+
+        <a href="{% url 'home' %}">
+            Trang chủ
+        </a>
+
+        <span>/</span>
+
+        <a href="{% url 'cart' %}">
+            Giỏ hàng
+        </a>
+
+        <span>/</span>
+
+        <span>Thanh toán</span>
+
+    </div>
+
+
+    <!-- TIẾN TRÌNH ĐẶT HÀNG -->
+
+    <div class="checkout-progress">
+
+        <div class="step completed">
+
+            <div class="step-number">
+                <i class="bi bi-check-lg"></i>
+            </div>
+
+            <span>Giỏ hàng</span>
+
+        </div>
+
+        <div class="step-line completed"></div>
+
+        <div class="step active">
+
+            <div class="step-number">
+                2
+            </div>
+
+            <span>Thanh toán</span>
+
+        </div>
+
+        <div class="step-line"></div>
+
+        <div class="step">
+
+            <div class="step-number">
+                3
+            </div>
+
+            <span>Hoàn tất</span>
+
+        </div>
+
+    </div>
+
+
+    <!-- TIÊU ĐỀ -->
+
+    <h2 class="page-title">
         THÔNG TIN ĐẶT HÀNG
     </h2>
 
+
+    <!-- THÔNG BÁO DJANGO -->
+
     {% for message in messages %}
-        <div class="alert alert-info">
+
+        <div class="alert
+            {% if message.tags == 'error' %}
+                alert-danger
+            {% elif message.tags == 'success' %}
+                alert-success
+            {% elif message.tags == 'warning' %}
+                alert-warning
+            {% else %}
+                alert-info
+            {% endif %}
+            alert-dismissible fade show"
+            role="alert">
+
             {{ message }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Đóng">
+            </button>
+
         </div>
+
     {% endfor %}
 
-    <div class="row">
 
-        <div class="col-md-7">
+    {% if items %}
 
-            <div class="card p-4">
+    <!-- NỘI DUNG THANH TOÁN -->
 
-                <form method="POST">
+    <form method="POST" id="checkoutForm">
 
-                    {% csrf_token %}
+        {% csrf_token %}
 
-                    <label>Họ và tên</label>
+        <div class="row g-4">
 
-                    <input type="text"
-                           name="full_name"
-                           maxlength="200"
-                           class="form-control mb-3"
-                           required>
+            <!-- ==============================
+                 CỘT TRÁI: THÔNG TIN GIAO HÀNG
+            ============================== -->
 
-                    <label>Số điện thoại</label>
+            <div class="col-lg-7">
 
-                    <input type="tel"
-                           name="phone"
-                           maxlength="20"
-                           class="form-control mb-3"
-                           required>
+                <div class="checkout-card">
 
-                    <label>Địa chỉ giao hàng</label>
+                    <h4 class="section-title">
 
-                    <textarea name="address"
-                              class="form-control mb-3"
-                              required></textarea>
+                        <i class="bi bi-geo-alt"></i>
 
-                    <label>Phương thức thanh toán</label>
+                        Thông tin giao hàng
 
-                    <p class="alert alert-secondary">
-                        Thanh toán khi nhận hàng (COD)
-                    </p>
+                    </h4>
 
-                    <button type="submit"
-                            class="btn btn-success w-100">
-                        Xác nhận đặt hàng
-                    </button>
 
-                </form>
+                    <!-- HỌ VÀ TÊN -->
+
+                    <div class="mb-4">
+
+                        <label for="full_name"
+                               class="form-label">
+
+                            Họ và tên người nhận
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <input type="text"
+                               id="full_name"
+                               name="full_name"
+                               maxlength="200"
+                               class="form-control"
+                               placeholder="Nhập họ và tên người nhận"
+                               autocomplete="name"
+                               required>
+
+                    </div>
+
+
+                    <!-- SỐ ĐIỆN THOẠI -->
+
+                    <div class="mb-4">
+
+                        <label for="phone"
+                               class="form-label">
+
+                            Số điện thoại
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <input type="tel"
+                               id="phone"
+                               name="phone"
+                               maxlength="20"
+                               class="form-control"
+                               placeholder="Nhập số điện thoại"
+                               autocomplete="tel"
+                               required>
+
+                        <div class="field-note">
+
+                            Số điện thoại dùng để liên hệ
+                            khi giao hàng.
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ĐỊA CHỈ -->
+
+                    <div class="mb-3">
+
+                        <label for="address"
+                               class="form-label">
+
+                            Địa chỉ giao hàng
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <textarea id="address"
+                                  name="address"
+                                  class="form-control"
+                                  placeholder="Nhập số nhà, tên đường, phường/xã, tỉnh/thành phố"
+                                  autocomplete="street-address"
+                                  required></textarea>
+
+                        <div class="field-note">
+
+                            Vui lòng nhập địa chỉ đầy đủ
+                            để thuận tiện cho việc giao hàng.
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="section-divider"></div>
+
+
+                    <!-- PHƯƠNG THỨC THANH TOÁN -->
+
+                    <h4 class="section-title">
+
+                        <i class="bi bi-credit-card"></i>
+
+                        Phương thức thanh toán
+
+                    </h4>
+
+                    <div class="payment-option">
+
+                        <i class="bi bi-check-circle-fill
+                                  payment-radio">
+                        </i>
+
+                        <div class="payment-icon">
+
+                            <i class="bi bi-cash-stack"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="payment-name">
+
+                                Thanh toán khi nhận hàng (COD)
+
+                            </div>
+
+                            <div class="payment-description">
+
+                                Bạn sẽ thanh toán bằng tiền mặt
+                                khi nhận được đơn hàng.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="field-note mt-3">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        Hiện tại Watch Store hỗ trợ
+                        thanh toán khi nhận hàng.
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUAY LẠI GIỎ HÀNG -->
+
+                <a href="{% url 'cart' %}"
+                   class="btn-back">
+
+                    <i class="bi bi-arrow-left"></i>
+
+                    Quay lại giỏ hàng
+
+                </a>
+
+            </div>
+
+
+            <!-- ==============================
+                 CỘT PHẢI: TỔNG KẾT ĐƠN HÀNG
+            ============================== -->
+
+            <div class="col-lg-5">
+
+                <div class="checkout-card order-summary">
+
+                    <h4 class="section-title">
+
+                        <i class="bi bi-receipt"></i>
+
+                        Đơn hàng của bạn
+
+                    </h4>
+
+
+                    <!-- DANH SÁCH SẢN PHẨM -->
+
+                    {% for item in items %}
+
+                        <div class="order-item">
+
+                            <div class="product-image-box">
+
+                                {% if item.product.image %}
+
+                                    <img src="{{ item.product.image }}"
+                                         class="product-image"
+                                         alt="{{ item.product.name }}">
+
+                                {% else %}
+
+                                    <i class="bi bi-image no-image">
+                                    </i>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="product-info">
+
+                                <div class="product-brand">
+
+                                    {{ item.product.brand }}
+
+                                </div>
+
+                                <div class="product-name">
+
+                                    {{ item.product.name }}
+
+                                </div>
+
+                                <div class="product-quantity">
+
+                                    Số lượng: {{ item.quantity }}
+
+                                </div>
+
+                                <div class="product-price money"
+                                     data-price="{{ item.subtotal }}">
+
+                                    {{ item.subtotal }} VNĐ
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+
+                    <!-- TỔNG KẾT -->
+
+                    <div class="summary-details">
+
+                        <div class="summary-row">
+
+                            <span class="summary-label">
+
+                                Số lượng sản phẩm
+
+                            </span>
+
+                            <span class="summary-value"
+                                  id="totalQuantity">
+
+                                0
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="summary-row">
+
+                            <span class="summary-label">
+
+                                Tạm tính
+
+                            </span>
+
+                            <span class="summary-value money"
+                                  data-price="{{ total }}">
+
+                                {{ total }} VNĐ
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="summary-row">
+
+                            <span class="summary-label">
+
+                                Phí vận chuyển
+
+                            </span>
+
+                            <span class="summary-value">
+
+                                Chưa tính
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="summary-row">
+
+                            <span class="summary-label">
+
+                                Thanh toán
+
+                            </span>
+
+                            <span class="summary-value">
+
+                                COD
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- TỔNG TIỀN -->
+
+                        <div class="total-row">
+
+                            <span class="total-label">
+
+                                Tổng tiền hàng
+
+                            </span>
+
+                            <span class="total-price money"
+                                  data-price="{{ total }}">
+
+                                {{ total }} VNĐ
+
+                            </span>
+
+                        </div>
+
+
+                        <p class="order-note">
+
+                            Vui lòng kiểm tra thông tin người nhận,
+                            địa chỉ giao hàng và sản phẩm trước khi
+                            xác nhận đặt hàng. Tổng tiền trên chưa
+                            bao gồm phí vận chuyển.
+
+                        </p>
+
+
+                        <!-- NÚT XÁC NHẬN -->
+
+                        <button type="submit"
+                                id="orderButton"
+                                class="btn-order">
+
+                            <i class="bi bi-bag-check me-2"></i>
+
+                            XÁC NHẬN ĐẶT HÀNG
+
+                        </button>
+
+
+                        <div class="secure-note">
+
+                            <i class="bi bi-shield-check"></i>
+
+                            Kiểm tra thông tin trước khi đặt hàng
+
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
         </div>
 
-        <div class="col-md-5">
+    </form>
 
-            <div class="card p-4">
 
-                <h4>Đơn hàng của bạn</h4>
+    <!-- DỮ LIỆU SỐ LƯỢNG SẢN PHẨM -->
 
-                {% for item in items %}
+    <div id="quantityData" hidden>
 
-                    <hr>
+        {% for item in items %}
 
-                    <p>{{ item.product.name }}</p>
+            <span class="quantity-value"
+                  data-quantity="{{ item.quantity }}">
+            </span>
 
-                    <p>Số lượng: {{ item.quantity }}</p>
+        {% endfor %}
 
-                    <p>{{ item.subtotal }} VNĐ</p>
+    </div>
 
-                {% endfor %}
 
-                <hr>
+    {% else %}
 
-                <h4 class="text-danger">
-                    Tổng tiền: {{ total }} VNĐ
-                </h4>
+        <!-- GIỎ HÀNG TRỐNG -->
+
+        <div class="checkout-card text-center py-5">
+
+            <i class="bi bi-cart-x"
+               style="font-size: 60px; color: #aaa;">
+            </i>
+
+            <h4 class="mt-3">
+
+                Giỏ hàng của bạn đang trống
+
+            </h4>
+
+            <p class="text-secondary">
+
+                Vui lòng chọn sản phẩm trước khi đặt hàng.
+
+            </p>
+
+            <a href="{% url 'home' %}"
+               class="btn-back">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Tiếp tục mua sắm
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ==============================
+         DỊCH VỤ HỖ TRỢ
+    ============================== -->
+
+    <div class="row g-3 mt-4">
+
+        <div class="col-md-4">
+
+            <div class="service-card">
+
+                <i class="bi bi-shield-check"></i>
+
+                <h6>Thông tin đơn hàng</h6>
+
+                <p>Kiểm tra sản phẩm trước khi xác nhận</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="service-card">
+
+                <i class="bi bi-truck"></i>
+
+                <h6>Giao hàng</h6>
+
+                <p>Giao hàng đến địa chỉ người nhận</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="service-card">
+
+                <i class="bi bi-headset"></i>
+
+                <h6>Hỗ trợ khách hàng</h6>
+
+                <p>Tư vấn thông qua chatbot</p>
 
             </div>
 
@@ -112,12 +1252,214 @@
 
     </div>
 
-    <a href="{% url 'cart' %}"
-       class="btn btn-secondary mt-3">
-        Quay lại giỏ hàng
-    </a>
+</main>
 
-</div>
+
+<!-- ==============================
+     FOOTER
+============================== -->
+
+<footer class="footer">
+
+    <h5>
+
+        <i class="bi bi-smartwatch"></i>
+
+        WATCH STORE
+
+    </h5>
+
+    <p>Đẳng cấp trong từng khoảnh khắc</p>
+
+    <p>Copyright &copy; 2026 Watch Store</p>
+
+</footer>
+
+
+<!-- CHATBOT -->
+
+{% include 'chatbot.html' %}
+
+
+<!-- BOOTSTRAP JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+<!-- CHATBOT JS -->
+
+<script src="{% static 'js/chatbot.js' %}">
+</script>
+
+
+<!-- ==============================
+     JAVASCRIPT
+============================== -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // ĐỊNH DẠNG TIỀN TỆ
+
+        const moneyElements = document.querySelectorAll(".money");
+
+        moneyElements.forEach(function (element) {
+
+            const rawPrice = element.dataset.price;
+
+            const price = Number(
+                rawPrice.replace(",", ".")
+            );
+
+            if (Number.isFinite(price)) {
+
+                element.textContent = new Intl.NumberFormat(
+                    "vi-VN",
+                    {
+                        style: "currency",
+                        currency: "VND"
+                    }
+                ).format(price);
+
+            }
+
+        });
+
+
+        // TÍNH TỔNG SỐ LƯỢNG SẢN PHẨM
+
+        let totalQuantity = 0;
+
+        const quantityElements = document.querySelectorAll(
+            ".quantity-value"
+        );
+
+        quantityElements.forEach(function (element) {
+
+            const quantity = Number(
+                element.dataset.quantity
+            );
+
+            if (Number.isFinite(quantity)) {
+
+                totalQuantity += quantity;
+
+            }
+
+        });
+
+        const quantityDisplay = document.getElementById(
+            "totalQuantity"
+        );
+
+        if (quantityDisplay) {
+
+            quantityDisplay.textContent = totalQuantity;
+
+        }
+
+
+        // XỬ LÝ KHI XÁC NHẬN ĐẶT HÀNG
+
+        const checkoutForm = document.getElementById(
+            "checkoutForm"
+        );
+
+        const orderButton = document.getElementById(
+            "orderButton"
+        );
+
+        if (checkoutForm && orderButton) {
+
+            checkoutForm.addEventListener(
+                "submit",
+                function (event) {
+
+                    const fullName = document.getElementById(
+                        "full_name"
+                    );
+
+                    const phone = document.getElementById(
+                        "phone"
+                    );
+
+                    const address = document.getElementById(
+                        "address"
+                    );
+
+                    fullName.value = fullName.value.trim();
+
+                    phone.value = phone.value.trim();
+
+                    address.value = address.value.trim();
+
+
+                    // KIỂM TRA THÔNG TIN TRỐNG
+
+                    if (
+                        !fullName.value ||
+                        !phone.value ||
+                        !address.value
+                    ) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "Vui lòng nhập đầy đủ thông tin giao hàng!"
+                        );
+
+                        return;
+
+                    }
+
+
+                    // KIỂM TRA SỐ ĐIỆN THOẠI
+
+                    const normalizedPhone = phone.value.replace(
+                        /[\s.-]/g,
+                        ""
+                    );
+
+                    const phonePattern = /^\+?[0-9]{9,15}$/;
+
+                    if (!phonePattern.test(normalizedPhone)) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "Số điện thoại không hợp lệ!"
+                        );
+
+                        phone.focus();
+
+                        return;
+
+                    }
+
+
+                    // NGĂN NHẤN ĐẶT HÀNG NHIỀU LẦN
+
+                    orderButton.disabled = true;
+
+                    orderButton.innerHTML = `
+                        <span class="spinner-border
+                                     spinner-border-sm me-2">
+                        </span>
+
+                        ĐANG XỬ LÝ ĐƠN HÀNG...
+                    `;
+
+                }
+            );
+
+        }
+
+    });
+
+</script>
 
 </body>
+
 </html>

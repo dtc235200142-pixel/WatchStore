@@ -1,74 +1,932 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
     <title>Đăng ký - Watch Store</title>
 
+    <!-- BOOTSTRAP -->
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
+    <!-- BOOTSTRAP ICONS -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
     <style>
+
+        :root {
+            --gold: #b89225;
+            --gold-dark: #98771b;
+            --dark: #181818;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background: #181818;
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: radial-gradient(
+                ellipse at top,
+                #383126 0%,
+                #181818 50%,
+                #101010 100%
+            );
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* LOGO WATCH STORE */
+
+        .brand-header {
+            text-align: center;
+            padding: 35px 15px 25px;
+        }
+
+        .brand-logo {
+            color: var(--gold);
+            font-size: 32px;
+            font-weight: bold;
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .brand-logo:hover {
+            color: #d4af37;
+        }
+
+        .brand-slogan {
+            color: #aaa;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* KHUNG ĐĂNG KÝ */
+
+        .register-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 20px 40px;
         }
 
         .register-box {
+            width: 100%;
             max-width: 500px;
-            margin: 60px auto;
             background: white;
             padding: 35px;
-            border-radius: 12px;
+            border-radius: 18px;
+            box-shadow: 0 15px 50px rgba(0,0,0,.35);
+            animation: fadeIn .5s ease;
         }
 
-        h2 {
-            color: #b8860b;
+        @keyframes fadeIn {
+
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        }
+
+        /* TIÊU ĐỀ */
+
+        .register-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .register-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #f7f2e3;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+        }
+
+        .register-heading h2 {
+            color: var(--dark);
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .register-heading p {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        /* FORM ĐĂNG KÝ */
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 9px;
+        }
+
+        .required-star {
+            color: #dc3545;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 25px;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 17px;
+            pointer-events: none;
+        }
+
+        .input-wrapper input:not([type="checkbox"]) {
+            width: 100%;
+            height: 50px;
+            padding: 12px 45px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(184,146,37,.12);
+        }
+
+        .input-wrapper input::placeholder {
+            color: #aaa;
+        }
+
+        /* HIỆN VÀ ẨN MẬT KHẨU */
+
+        .toggle-password {
+            position: absolute;
+            top: 25px;
+            right: 14px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #888;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+        }
+
+        .toggle-password:hover {
+            color: var(--gold);
+        }
+
+        /* HƯỚNG DẪN NHẬP THÔNG TIN */
+
+        .help-text {
+            color: #888;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 8px;
+        }
+
+        .password-guide {
+            background: #f7f7f7;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #777;
+            line-height: 1.8;
+        }
+
+        .password-guide ul {
+            padding-left: 18px;
+            margin: 0;
+        }
+
+        /* THÔNG BÁO LỖI */
+
+        .alert {
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .field-error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .password-match {
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .match-success {
+            color: #198754;
+        }
+
+        .match-error {
+            color: #dc3545;
+        }
+
+        /* NÚT ĐĂNG KÝ */
+
+        .btn-register {
+            width: 100%;
+            min-height: 50px;
+            border: none;
+            border-radius: 8px;
+            background: var(--gold);
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: .5px;
+            transition: .25s;
+        }
+
+        .btn-register:hover {
+            background: var(--gold-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(184,146,37,.25);
+        }
+
+        /* LIÊN KẾT ĐĂNG NHẬP */
+
+        .login-section {
+            margin-top: 25px;
+            padding-top: 22px;
+            border-top: 1px solid #eee;
             text-align: center;
         }
 
-        input {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+        .login-section p {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 20px;
         }
+
+        .login-link {
+            color: var(--gold);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .login-link:hover {
+            color: var(--gold-dark);
+            text-decoration: underline;
+        }
+
+        /* QUAY VỀ TRANG CHỦ */
+
+        .btn-home {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            color: #666;
+            font-size: 14px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .btn-home:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+            background: #faf8f0;
+        }
+
+        /* BẢO MẬT */
+
+        .security-text {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        .security-text i {
+            color: var(--gold);
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 13px;
+        }
+
+        .footer span {
+            color: var(--gold);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 576px) {
+
+            .brand-header {
+                padding-top: 25px;
+            }
+
+            .brand-logo {
+                font-size: 26px;
+            }
+
+            .register-box {
+                padding: 25px 20px;
+            }
+
+            .register-heading h2 {
+                font-size: 22px;
+            }
+
+            .register-icon {
+                width: 65px;
+                height: 65px;
+                font-size: 28px;
+            }
+
+        }
+
     </style>
+
 </head>
 
 <body>
 
-<div class="register-box">
 
-    <h2>ĐĂNG KÝ TÀI KHOẢN</h2>
+<!-- LOGO WATCH STORE -->
 
-    <form method="POST">
+<header class="brand-header">
 
-        {% csrf_token %}
+    <a href="{% url 'home' %}"
+       class="brand-logo">
 
-        {{ form.as_p }}
+        <i class="bi bi-smartwatch"></i>
 
-        <button type="submit"
-                class="btn btn-dark w-100">
-            Đăng ký
-        </button>
+        WATCH STORE
 
-    </form>
-
-    <p class="text-center mt-3">
-        Đã có tài khoản?
-
-        <a href="{% url 'login' %}">
-            Đăng nhập
-        </a>
-    </p>
-
-    <a href="{% url 'home' %}">
-        Quay về trang chủ
     </a>
 
-</div>
+    <div class="brand-slogan">
+
+        Đẳng cấp trong từng khoảnh khắc
+
+    </div>
+
+</header>
+
+
+<!-- KHUNG ĐĂNG KÝ -->
+
+<main class="register-container">
+
+    <div class="register-box">
+
+
+        <!-- TIÊU ĐỀ -->
+
+        <div class="register-heading">
+
+            <div class="register-icon">
+
+                <i class="bi bi-person-plus"></i>
+
+            </div>
+
+            <h2>ĐĂNG KÝ TÀI KHOẢN</h2>
+
+            <p>
+
+                Trở thành thành viên của Watch Store!
+
+            </p>
+
+        </div>
+
+
+        <!-- THÔNG BÁO DJANGO -->
+
+        {% for message in messages %}
+
+            <div class="alert
+                {% if message.tags == 'error' %}
+                    alert-danger
+                {% elif message.tags == 'success' %}
+                    alert-success
+                {% elif message.tags == 'warning' %}
+                    alert-warning
+                {% else %}
+                    alert-info
+                {% endif %}">
+
+                <i class="bi bi-info-circle me-1"></i>
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+
+        <!-- LỖI CHUNG CỦA FORM -->
+
+        {% if form.non_field_errors %}
+
+            <div class="alert alert-danger">
+
+                {% for error in form.non_field_errors %}
+
+                    <div>
+
+                        <i class="bi bi-exclamation-circle"></i>
+
+                        {{ error }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- FORM ĐĂNG KÝ -->
+
+        <form method="POST"
+              id="registerForm">
+
+            {% csrf_token %}
+
+
+            <!-- CÁC TRƯỜNG ẨN -->
+
+            {% for hidden in form.hidden_fields %}
+
+                {{ hidden }}
+
+                {% for error in hidden.errors %}
+
+                    <div class="field-error">
+                        {{ error }}
+                    </div>
+
+                {% endfor %}
+
+            {% endfor %}
+
+
+            <!-- CÁC TRƯỜNG ĐĂNG KÝ -->
+
+            {% for field in form.visible_fields %}
+
+                <div class="form-group">
+
+
+                    <!-- NHÃN -->
+
+                    <label for="{{ field.id_for_label }}"
+                           class="form-label">
+
+                        {% if field.name == 'username' %}
+
+                            Tên đăng nhập
+
+                        {% elif field.name == 'email' %}
+
+                            Địa chỉ email
+
+                        {% elif field.name == 'password1' %}
+
+                            Mật khẩu
+
+                        {% elif field.name == 'password2' %}
+
+                            Xác nhận mật khẩu
+
+                        {% elif field.name == 'first_name' %}
+
+                            Tên
+
+                        {% elif field.name == 'last_name' %}
+
+                            Họ
+
+                        {% else %}
+
+                            {{ field.label }}
+
+                        {% endif %}
+
+
+                        {% if field.field.required %}
+
+                            <span class="required-star">*</span>
+
+                        {% endif %}
+
+                    </label>
+
+
+                    <!-- Ô NHẬP LIỆU -->
+
+                    <div class="input-wrapper">
+
+
+                        <!-- BIỂU TƯỢNG -->
+
+                        {% if field.name == 'username' %}
+
+                            <i class="bi bi-person input-icon"></i>
+
+                        {% elif field.name == 'email' %}
+
+                            <i class="bi bi-envelope input-icon"></i>
+
+                        {% elif field.name == 'password1' %}
+
+                            <i class="bi bi-lock input-icon"></i>
+
+                        {% elif field.name == 'password2' %}
+
+                            <i class="bi bi-shield-lock input-icon"></i>
+
+                        {% else %}
+
+                            <i class="bi bi-person input-icon"></i>
+
+                        {% endif %}
+
+
+                        <!-- INPUT DJANGO -->
+
+                        {{ field }}
+
+
+                        <!-- NÚT HIỆN MẬT KHẨU -->
+
+                        {% if field.field.widget.input_type == 'password' %}
+
+                            <button type="button"
+                                    class="toggle-password"
+                                    data-target="{{ field.id_for_label }}"
+                                    aria-label="Hiện mật khẩu"
+                                    aria-pressed="false">
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- HƯỚNG DẪN NHẬP -->
+
+                    {% if field.help_text %}
+
+                        {% if field.name == 'password1' %}
+
+                            <div class="password-guide">
+
+                                {{ field.help_text }}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="help-text">
+
+                                {{ field.help_text }}
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endif %}
+
+
+                    <!-- KIỂM TRA MẬT KHẨU KHỚP -->
+
+                    {% if field.name == 'password2' %}
+
+                        <div id="passwordMatch"
+                             class="password-match"
+                             aria-live="polite">
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- LỖI TỪNG TRƯỜNG -->
+
+                    {% for error in field.errors %}
+
+                        <div class="field-error">
+
+                            <i class="bi bi-exclamation-circle me-1"></i>
+
+                            {{ error }}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- NÚT ĐĂNG KÝ -->
+
+            <button type="submit"
+                    class="btn-register">
+
+                <i class="bi bi-person-plus me-2"></i>
+
+                ĐĂNG KÝ TÀI KHOẢN
+
+            </button>
+
+        </form>
+
+
+        <!-- LIÊN KẾT ĐĂNG NHẬP -->
+
+        <div class="login-section">
+
+            <p>
+
+                Đã có tài khoản?
+
+                <a href="{% url 'login' %}"
+                   class="login-link">
+
+                    Đăng nhập ngay
+
+                </a>
+
+            </p>
+
+
+            <!-- QUAY VỀ TRANG CHỦ -->
+
+            <a href="{% url 'home' %}"
+               class="btn-home">
+
+                <i class="bi bi-arrow-left me-2"></i>
+
+                Quay về trang chủ
+
+            </a>
+
+        </div>
+
+
+        <!-- BẢO MẬT -->
+
+        <div class="security-text">
+
+            <i class="bi bi-shield-lock"></i>
+
+            Hãy sử dụng mật khẩu mạnh để bảo vệ tài khoản.
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    Copyright &copy; 2026
+
+    <span>Watch Store</span>
+
+    - All rights reserved.
+
+</footer>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+
+        // THÊM PLACEHOLDER CHO CÁC INPUT
+
+        const placeholders = {
+
+            username: "Nhập tên đăng nhập",
+
+            email: "Nhập địa chỉ email",
+
+            password1: "Nhập mật khẩu",
+
+            password2: "Nhập lại mật khẩu",
+
+            first_name: "Nhập tên của bạn",
+
+            last_name: "Nhập họ của bạn"
+
+        };
+
+
+        document.querySelectorAll(".input-wrapper input")
+            .forEach(function (input) {
+
+                if (placeholders[input.name]) {
+
+                    input.placeholder = placeholders[input.name];
+
+                }
+
+            });
+
+
+        // HIỆN VÀ ẨN MẬT KHẨU
+
+        document.querySelectorAll(".toggle-password")
+            .forEach(function (button) {
+
+                button.addEventListener("click", function () {
+
+                    const targetId = button.dataset.target;
+
+                    const passwordInput =
+                        document.getElementById(targetId);
+
+                    const icon = button.querySelector("i");
+
+                    if (!passwordInput) {
+                        return;
+                    }
+
+                    if (passwordInput.type === "password") {
+
+                        passwordInput.type = "text";
+
+                        icon.classList.remove("bi-eye");
+
+                        icon.classList.add("bi-eye-slash");
+
+                        button.setAttribute(
+                            "aria-label",
+                            "Ẩn mật khẩu"
+                        );
+
+                        button.setAttribute(
+                            "aria-pressed",
+                            "true"
+                        );
+
+                    } else {
+
+                        passwordInput.type = "password";
+
+                        icon.classList.remove("bi-eye-slash");
+
+                        icon.classList.add("bi-eye");
+
+                        button.setAttribute(
+                            "aria-label",
+                            "Hiện mật khẩu"
+                        );
+
+                        button.setAttribute(
+                            "aria-pressed",
+                            "false"
+                        );
+
+                    }
+
+                });
+
+            });
+
+
+        // KIỂM TRA MẬT KHẨU VÀ XÁC NHẬN MẬT KHẨU
+
+        const password1 =
+            document.querySelector('[name="password1"]');
+
+        const password2 =
+            document.querySelector('[name="password2"]');
+
+        const passwordMatch =
+            document.getElementById("passwordMatch");
+
+
+        function checkPasswordMatch() {
+
+            if (!password1 || !password2 || !passwordMatch) {
+
+                return;
+
+            }
+
+
+            if (password2.value === "") {
+
+                passwordMatch.innerHTML = "";
+
+                password2.setCustomValidity("");
+
+                return;
+
+            }
+
+
+            if (password1.value === password2.value) {
+
+                passwordMatch.innerHTML =
+                    '<i class="bi bi-check-circle"></i> Mật khẩu trùng khớp';
+
+                passwordMatch.className =
+                    "password-match match-success";
+
+                password2.setCustomValidity("");
+
+            } else {
+
+                passwordMatch.innerHTML =
+                    '<i class="bi bi-x-circle"></i> Mật khẩu không trùng khớp';
+
+                passwordMatch.className =
+                    "password-match match-error";
+
+                password2.setCustomValidity(
+                    "Mật khẩu xác nhận không trùng khớp."
+                );
+
+            }
+
+        }
+
+
+        if (password1 && password2) {
+
+            password1.addEventListener(
+                "input",
+                checkPasswordMatch
+            );
+
+            password2.addEventListener(
+                "input",
+                checkPasswordMatch
+            );
+
+            checkPasswordMatch();
+
+        }
+
+    });
+
+</script>
 
 </body>
+
 </html>

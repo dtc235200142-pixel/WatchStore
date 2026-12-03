@@ -1,0 +1,1156 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>{{ product.name }} - Watch Store</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{% static 'css/chatbot.css' %}">
+
+    <style>
+
+        body {
+            background: #f2f2f2;
+            font-family: Arial, sans-serif;
+            color: #222;
+        }
+
+        /* HEADER */
+
+        .store-header {
+            background: #171717;
+            padding: 18px 0;
+        }
+
+        .store-logo {
+            color: #d4af37;
+            font-size: 25px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .header-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .header-link:hover {
+            color: #d4af37;
+        }
+
+        /* ĐƯỜNG DẪN */
+
+        .breadcrumb {
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #98751b;
+            text-decoration: none;
+        }
+
+        /* KHUNG CHI TIẾT */
+
+        .detail-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 380px;
+            object-fit: contain;
+            padding: 20px;
+        }
+
+        .no-image {
+            height: 380px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            gap: 10px;
+        }
+
+        .no-image i {
+            font-size: 60px;
+        }
+
+        .product-brand {
+            color: #999;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .product-name {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .product-price {
+            color: #b89225;
+            font-size: 30px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .stock-status {
+            font-size: 14px;
+        }
+
+        .product-info {
+            background: #f8f8f8;
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 14px;
+        }
+
+        .product-info p {
+            margin-bottom: 10px;
+        }
+
+        .product-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .short-description {
+            color: #666;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* CHỌN SỐ LƯỢNG */
+
+        .quantity-section {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .quantity-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .quantity-control {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #f5f5f5;
+            color: #222;
+            font-size: 20px;
+            transition: 0.2s;
+        }
+
+        .quantity-btn:hover:not(:disabled) {
+            background: #b89225;
+            color: white;
+        }
+
+        .quantity-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .quantity-input {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-left: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            outline: none;
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+        .quantity-input::-webkit-inner-spin-button,
+        .quantity-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .quantity-note {
+            color: #888;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        /* TẠM TÍNH */
+
+        .subtotal-box {
+            background: #faf8f0;
+            border: 1px solid #e9dfbd;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .subtotal-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .subtotal-price {
+            font-size: 21px;
+            font-weight: bold;
+            color: #b89225;
+        }
+
+        /* NÚT MUA HÀNG */
+
+        .btn-cart {
+            background: #222;
+            color: white;
+            padding: 13px;
+            font-weight: 600;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn-cart:hover {
+            background: #444;
+            color: white;
+        }
+
+        .btn-buy-now {
+            background: #b89225;
+            color: white;
+            padding: 13px;
+            font-weight: 600;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn-buy-now:hover {
+            background: #98751b;
+            color: white;
+        }
+
+        .btn-back {
+            border: 1px solid #b89225;
+            color: #98751b;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        .btn-back:hover {
+            background: #b89225;
+            color: white;
+        }
+
+        /* TIÊU ĐỀ CÁC PHẦN */
+
+        .section-heading {
+            font-size: 20px;
+            font-weight: bold;
+            border-left: 4px solid #b89225;
+            padding-left: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* DỊCH VỤ */
+
+        .service-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            height: 100%;
+        }
+
+        .service-box i {
+            font-size: 30px;
+            color: #b89225;
+        }
+
+        .service-box h6 {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .service-box p {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        /* MÔ TẢ CHI TIẾT */
+
+        .description-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .description-content {
+            color: #555;
+            font-size: 15px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        /* SẢN PHẨM LIÊN QUAN */
+
+        .related-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .related-card {
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: 0.25s;
+            height: 100%;
+        }
+
+        .related-card:hover {
+            transform: translateY(-4px);
+            border-color: #b89225;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .related-image {
+            width: 100%;
+            height: 160px;
+            object-fit: contain;
+            padding: 10px;
+        }
+
+        .related-no-image {
+            height: 160px;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            font-size: 35px;
+        }
+
+        .related-card a {
+            text-decoration: none;
+            color: #222;
+        }
+
+        .related-brand {
+            font-size: 11px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .related-name {
+            font-size: 14px;
+            font-weight: 600;
+            min-height: 40px;
+        }
+
+        .related-price {
+            font-size: 16px;
+            color: #b89225;
+            font-weight: bold;
+        }
+
+        /* FOOTER */
+
+        .store-footer {
+            background: #171717;
+            color: #ddd;
+            padding: 30px 0;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .store-footer h5 {
+            color: #d4af37;
+        }
+
+        /* ĐIỆN THOẠI */
+
+        @media (max-width: 767.98px) {
+
+            .store-logo {
+                font-size: 20px;
+            }
+
+            .detail-section {
+                padding: 15px;
+            }
+
+            .detail-image,
+            .no-image {
+                height: 260px;
+            }
+
+            .product-name {
+                font-size: 23px;
+            }
+
+            .product-price {
+                font-size: 25px;
+            }
+
+            .subtotal-price {
+                font-size: 18px;
+            }
+
+            .related-image,
+            .related-no-image {
+                height: 135px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="store-header">
+
+    <div class="container d-flex
+                justify-content-between
+                align-items-center flex-wrap gap-3">
+
+        <a href="{% url 'home' %}"
+           class="store-logo">
+
+            <i class="bi bi-watch"></i>
+            WATCH STORE
+
+        </a>
+
+        <div class="d-flex gap-4">
+
+            <a href="{% url 'home' %}"
+               class="header-link">
+
+                <i class="bi bi-house-door"></i>
+                Trang chủ
+
+            </a>
+
+            <a href="{% url 'cart' %}"
+               class="header-link">
+
+                <i class="bi bi-cart3"></i>
+                Giỏ hàng
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- ĐƯỜNG DẪN -->
+
+<div class="container mt-3">
+
+    <nav aria-label="breadcrumb">
+
+        <ol class="breadcrumb">
+
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'home' %}">
+                    Trang chủ
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'home' %}?category={{ product.category.id }}#products">
+
+                    {{ product.category }}
+
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item active">
+
+                {{ product.name }}
+
+            </li>
+
+        </ol>
+
+    </nav>
+
+</div>
+
+<!-- THÔNG BÁO -->
+
+{% if messages %}
+
+<div class="container">
+
+    {% for message in messages %}
+
+    <div class="alert
+        {% if message.tags == 'error' %}
+            alert-danger
+        {% else %}
+            alert-{{ message.tags|default:'info' }}
+        {% endif %}
+        alert-dismissible fade show">
+
+        {{ message }}
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Đóng">
+        </button>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+<!-- CHI TIẾT SẢN PHẨM -->
+
+<div class="container">
+
+    <div class="detail-section">
+
+        <div class="row g-4 align-items-center">
+
+            <!-- HÌNH ẢNH -->
+
+            <div class="col-md-6">
+
+                {% if product.image %}
+
+                <img src="{{ product.image }}"
+                     class="detail-image"
+                     alt="{{ product.name }}">
+
+                {% else %}
+
+                <div class="no-image">
+
+                    <i class="bi bi-image"></i>
+
+                    <span>Chưa có hình ảnh</span>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- THÔNG TIN SẢN PHẨM -->
+
+            <div class="col-md-6">
+
+                <div class="product-brand">
+
+                    {{ product.brand }}
+
+                </div>
+
+                <h1 class="product-name">
+
+                    {{ product.name }}
+
+                </h1>
+
+                <div class="product-price"
+                     data-price="{{ product.price|stringformat:'s' }}">
+
+                    {{ product.price }} ₫
+
+                </div>
+
+                <!-- TRẠNG THÁI TỒN KHO -->
+
+                {% if product.stock > 0 %}
+
+                <p class="stock-status text-success">
+
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    Còn hàng: {{ product.stock }} sản phẩm
+
+                </p>
+
+                {% else %}
+
+                <p class="stock-status text-danger">
+
+                    <i class="bi bi-x-circle-fill"></i>
+
+                    Sản phẩm đã hết hàng
+
+                </p>
+
+                {% endif %}
+
+                <hr>
+
+                <!-- THÔNG TIN CƠ BẢN -->
+
+                <div class="product-info mb-3">
+
+                    <p>
+
+                        <strong>Mã sản phẩm:</strong>
+
+                        #{{ product.id }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Thương hiệu:</strong>
+
+                        {{ product.brand }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Danh mục:</strong>
+
+                        {{ product.category }}
+
+                    </p>
+
+                </div>
+
+                <p class="short-description">
+
+                    {{ product.description|truncatechars:180 }}
+
+                </p>
+
+                <!-- FORM MUA HÀNG -->
+
+                {% if product.stock > 0 %}
+
+                <form method="POST"
+                      id="purchaseForm"
+                      action="{% url 'add_to_cart' product.id %}"
+                      data-unit-price="{{ product.price|stringformat:'s' }}">
+
+                    {% csrf_token %}
+
+                    <!-- CHỌN SỐ LƯỢNG -->
+
+                    <div class="quantity-section">
+
+                        <label for="quantity"
+                               class="quantity-label d-block">
+
+                            Số lượng
+
+                        </label>
+
+                        <div class="quantity-control">
+
+                            <button type="button"
+                                    id="decreaseBtn"
+                                    class="quantity-btn"
+                                    aria-label="Giảm số lượng">
+
+                                <i class="bi bi-dash"></i>
+
+                            </button>
+
+                            <input type="number"
+                                   id="quantity"
+                                   name="quantity"
+                                   class="quantity-input"
+                                   value="1"
+                                   min="1"
+                                   max="{{ product.stock|stringformat:'s' }}"
+                                   step="1"
+                                   required>
+
+                            <button type="button"
+                                    id="increaseBtn"
+                                    class="quantity-btn"
+                                    aria-label="Tăng số lượng">
+
+                                <i class="bi bi-plus"></i>
+
+                            </button>
+
+                        </div>
+
+                        <div class="quantity-note">
+
+                            Có sẵn {{ product.stock }} sản phẩm
+
+                        </div>
+
+                    </div>
+
+                    <!-- GIÁ TẠM TÍNH -->
+
+                    <div class="subtotal-box">
+
+                        <span class="subtotal-label">
+
+                            Tạm tính:
+
+                        </span>
+
+                        <span id="subtotal"
+                              class="subtotal-price"
+                              aria-live="polite"
+                              data-price="{{ product.price|stringformat:'s' }}">
+
+                            {{ product.price }} ₫
+
+                        </span>
+
+                    </div>
+
+                    <!-- THÊM VÀO GIỎ HÀNG -->
+
+                    <button type="submit"
+                            name="action"
+                            value="add_to_cart"
+                            class="btn btn-cart w-100 mb-2">
+
+                        <i class="bi bi-cart-plus"></i>
+
+                        THÊM VÀO GIỎ HÀNG
+
+                    </button>
+
+                    <!-- MUA NGAY -->
+
+                    <button type="submit"
+                            name="action"
+                            value="buy_now"
+                            class="btn btn-buy-now w-100 mb-3">
+
+                        <i class="bi bi-lightning-charge-fill"></i>
+
+                        MUA NGAY
+
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <button class="btn btn-secondary w-100 mb-3"
+                        disabled>
+
+                    <i class="bi bi-x-circle"></i>
+
+                    SẢN PHẨM HẾT HÀNG
+
+                </button>
+
+                {% endif %}
+
+                <!-- QUAY LẠI -->
+
+                <a href="{% url 'home' %}#products"
+                   class="btn btn-back w-100">
+
+                    <i class="bi bi-arrow-left"></i>
+
+                    Tiếp tục mua sắm
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DỊCH VỤ KHÁCH HÀNG -->
+
+<div class="container mt-4">
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+
+            <div class="service-box">
+
+                <i class="bi bi-shield-check"></i>
+
+                <h6>Thông tin sản phẩm</h6>
+
+                <p>Thông tin thương hiệu rõ ràng</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="service-box">
+
+                <i class="bi bi-truck"></i>
+
+                <h6>Giao hàng</h6>
+
+                <p>Đặt hàng trực tuyến tiện lợi</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="service-box">
+
+                <i class="bi bi-headset"></i>
+
+                <h6>Hỗ trợ khách hàng</h6>
+
+                <p>Tư vấn thông qua chatbot</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MÔ TẢ CHI TIẾT -->
+
+<div class="container mt-4">
+
+    <div class="description-section">
+
+        <h2 class="section-heading">
+
+            MÔ TẢ SẢN PHẨM
+
+        </h2>
+
+        <div class="description-content">
+
+            {{ product.description|default:"Chưa có mô tả sản phẩm."|linebreaks }}
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SẢN PHẨM LIÊN QUAN -->
+
+{% if related_products %}
+
+<div class="container mt-4">
+
+    <div class="related-section">
+
+        <h2 class="section-heading">
+
+            SẢN PHẨM LIÊN QUAN
+
+        </h2>
+
+        <div class="row g-3">
+
+            {% for item in related_products %}
+
+            <div class="col-lg-3 col-md-4 col-6">
+
+                <div class="related-card">
+
+                    <a href="{% url 'product_detail' item.id %}">
+
+                        {% if item.image %}
+
+                        <img src="{{ item.image }}"
+                             class="related-image"
+                             alt="{{ item.name }}"
+                             loading="lazy">
+
+                        {% else %}
+
+                        <div class="related-no-image">
+
+                            <i class="bi bi-image"></i>
+
+                        </div>
+
+                        {% endif %}
+
+                        <div class="p-3 text-center">
+
+                            <p class="related-brand">
+
+                                {{ item.brand }}
+
+                            </p>
+
+                            <h5 class="related-name">
+
+                                {{ item.name }}
+
+                            </h5>
+
+                            <p class="related-price"
+                               data-price="{{ item.price|stringformat:'s' }}">
+
+                                {{ item.price }} ₫
+
+                            </p>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+<!-- FOOTER -->
+
+<footer class="store-footer">
+
+    <div class="container">
+
+        <h5>WATCH STORE</h5>
+
+        <p>Đẳng cấp trong từng khoảnh khắc</p>
+
+        <p class="small mb-0">
+
+            Copyright © 2026 Watch Store
+
+        </p>
+
+    </div>
+
+</footer>
+
+<!-- CHATBOT -->
+
+{% include 'chatbot.html' %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script src="{% static 'js/chatbot.js' %}">
+</script>
+
+<!-- JAVASCRIPT XỬ LÝ GIÁ VÀ SỐ LƯỢNG -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Định dạng tiền Việt Nam
+
+    const currencyFormatter = new Intl.NumberFormat(
+        "vi-VN",
+        {
+            style: "currency",
+            currency: "VND"
+        }
+    );
+
+    const prices = document.querySelectorAll("[data-price]");
+
+    prices.forEach(function (item) {
+
+        const price = Number(item.dataset.price);
+
+        if (Number.isFinite(price)) {
+
+            item.textContent = currencyFormatter.format(price);
+
+        }
+
+    });
+
+    // Lấy các thành phần mua hàng
+
+    const purchaseForm = document.getElementById("purchaseForm");
+
+    const quantityInput = document.getElementById("quantity");
+
+    const decreaseBtn = document.getElementById("decreaseBtn");
+
+    const increaseBtn = document.getElementById("increaseBtn");
+
+    const subtotal = document.getElementById("subtotal");
+
+    // Nếu sản phẩm hết hàng thì không xử lý số lượng
+
+    if (!purchaseForm || !quantityInput ||
+        !decreaseBtn || !increaseBtn || !subtotal) {
+
+        return;
+
+    }
+
+    // Lấy giá sản phẩm và tồn kho
+
+    const unitPrice = Number(purchaseForm.dataset.unitPrice);
+
+    const maxStock = Number(quantityInput.max);
+
+    // Kiểm tra số lượng hợp lệ
+
+    function normalizeQuantity(value) {
+
+        let quantity = Number(value);
+
+        if (!Number.isFinite(quantity)) {
+
+            quantity = 1;
+
+        }
+
+        quantity = Math.floor(quantity);
+
+        return Math.max(1, Math.min(quantity, maxStock));
+
+    }
+
+    // Cập nhật số lượng và giá tạm tính
+
+    function updateSubtotal() {
+
+        const quantity = normalizeQuantity(quantityInput.value);
+
+        quantityInput.value = quantity;
+
+        const total = unitPrice * quantity;
+
+        if (Number.isFinite(total)) {
+
+            subtotal.textContent = currencyFormatter.format(total);
+
+        }
+
+        decreaseBtn.disabled = quantity <= 1;
+
+        increaseBtn.disabled = quantity >= maxStock;
+
+    }
+
+    // Nút giảm số lượng
+
+    decreaseBtn.addEventListener("click", function () {
+
+        const quantity = normalizeQuantity(quantityInput.value);
+
+        quantityInput.value = Math.max(1, quantity - 1);
+
+        updateSubtotal();
+
+    });
+
+    // Nút tăng số lượng
+
+    increaseBtn.addEventListener("click", function () {
+
+        const quantity = normalizeQuantity(quantityInput.value);
+
+        quantityInput.value = Math.min(maxStock, quantity + 1);
+
+        updateSubtotal();
+
+    });
+
+    // Khi khách hàng nhập số lượng trực tiếp
+
+    quantityInput.addEventListener("input", function () {
+
+        if (quantityInput.value !== "") {
+
+            updateSubtotal();
+
+        }
+
+    });
+
+    quantityInput.addEventListener("blur", function () {
+
+        updateSubtotal();
+
+    });
+
+    // Kiểm tra trước khi gửi dữ liệu
+
+    purchaseForm.addEventListener("submit", function () {
+
+        updateSubtotal();
+
+    });
+
+    // Khởi tạo giá tạm tính
+
+    updateSubtotal();
+
+});
+
+</script>
+
+</body>
+</html>

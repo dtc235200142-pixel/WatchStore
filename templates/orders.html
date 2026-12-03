@@ -1,61 +1,1995 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
 
-    <title>Lịch sử đơn hàng</title>
+    <title>Lịch sử đơn hàng - Watch Store</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{% static 'css/chatbot.css' %}">
+
+    <style>
+
+        :root {
+            --gold: #b89225;
+            --gold-dark: #98771c;
+            --black: #181818;
+            --background: #f1f1f1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: #222;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* HEADER */
+
+        .main-header {
+            background: var(--black);
+            padding: 22px 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: var(--gold);
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .logo:hover {
+            color: #d5b44d;
+        }
+
+        .header-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .header-links a {
+            color: white;
+            font-size: 14px;
+        }
+
+        .header-links a:hover {
+            color: var(--gold);
+        }
+
+        /* BREADCRUMB */
+
+        .breadcrumb-custom {
+            padding: 22px 0;
+            font-size: 14px;
+            color: #777;
+        }
+
+        .breadcrumb-custom a {
+            color: var(--gold);
+        }
+
+        /* TIÊU ĐỀ */
+
+        .page-heading {
+            border-left: 4px solid var(--gold);
+            padding-left: 12px;
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .order-count {
+            font-size: 14px;
+            color: #888;
+            font-weight: normal;
+        }
+
+        /* THỐNG KÊ */
+
+        .statistics-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: #faf5e6;
+            color: var(--gold);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.cancel-icon {
+            background: #fde8e8;
+            color: #dc3545;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* BỘ LỌC */
+
+        .filter-box {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 25px 0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border: 1px solid #e5e5e5;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 1px solid #ddd;
+            color: #555;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .filter-btn:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .filter-btn.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: white;
+        }
+
+        /* KHUNG ĐƠN HÀNG */
+
+        .order-card {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: 0.2s;
+        }
+
+        .order-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .order-header {
+            padding: 20px 25px;
+            background: #fcfcfc;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .order-code {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .order-code i {
+            color: var(--gold);
+            margin-right: 8px;
+        }
+
+        .order-date {
+            font-size: 13px;
+            color: #888;
+            margin-top: 7px;
+        }
+
+        /* TRẠNG THÁI */
+
+        .order-status {
+            padding: 8px 13px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #eee;
+            color: #555;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .status-shipping {
+            background: #e8eaf6;
+            color: #3949ab;
+        }
+
+        .status-completed {
+            background: #e4f5eb;
+            color: #198754;
+        }
+
+        .status-cancelled {
+            background: #fde8e8;
+            color: #dc3545;
+        }
+
+        /* THÔNG TIN ĐƠN HÀNG */
+
+        .order-body {
+            padding: 25px;
+        }
+
+        .info-label {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .info-value i {
+            color: var(--gold);
+            margin-right: 5px;
+        }
+
+        .order-footer {
+            padding: 20px 25px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .total-label {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .order-total {
+            color: var(--gold);
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* NÚT BẤM */
+
+        .btn-gold {
+            background: var(--gold);
+            color: white;
+            border: 1px solid var(--gold);
+            border-radius: 6px;
+            padding: 12px 22px;
+            font-weight: 600;
+            display: inline-block;
+            transition: 0.2s;
+        }
+
+        .btn-gold:hover {
+            background: var(--gold-dark);
+            color: white;
+        }
+
+        .btn-outline-gold {
+            background: white;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            border-radius: 6px;
+            padding: 11px 20px;
+            display: inline-block;
+            transition: 0.2s;
+        }
+
+        .btn-outline-gold:hover {
+            background: var(--gold);
+            color: white;
+        }
+
+        /* NÚT HỦY ĐƠN HÀNG */
+
+        .btn-cancel-order {
+            background: white;
+            color: #dc3545;
+            border: 1px solid #dc3545;
+            border-radius: 6px;
+            padding: 11px 20px;
+            transition: 0.2s;
+        }
+
+        .btn-cancel-order:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* KHÔNG CÓ ĐƠN HÀNG */
+
+        .empty-orders {
+            background: white;
+            border-radius: 12px;
+            padding: 65px 20px;
+            text-align: center;
+            border: 1px solid #e5e5e5;
+        }
+
+        .empty-icon {
+            font-size: 70px;
+            color: #c5c5c5;
+            margin-bottom: 20px;
+        }
+
+        .empty-orders h4 {
+            font-weight: bold;
+        }
+
+        .empty-orders p {
+            color: #888;
+            margin-bottom: 25px;
+        }
+
+        /* MODAL */
+
+        .modal-content {
+            border: none;
+            border-radius: 14px;
+        }
+
+        .modal-header {
+            background: #fafafa;
+            border-radius: 14px 14px 0 0;
+        }
+
+        .modal-title {
+            font-weight: bold;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-row span:first-child {
+            color: #777;
+            flex-shrink: 0;
+        }
+
+        .detail-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-total {
+            color: var(--gold);
+            font-size: 21px;
+        }
+
+        /* SẢN PHẨM TRONG ĐƠN HÀNG */
+
+        .product-list-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 22px;
+            margin-bottom: 15px;
+        }
+
+        .product-list-title i {
+            color: var(--gold);
+        }
+
+        .order-product {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .product-image {
+            width: 75px;
+            height: 85px;
+            object-fit: contain;
+            background: #f5f5f5;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .no-product-image {
+            width: 75px;
+            height: 85px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            color: #aaa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 25px;
+            flex-shrink: 0;
+        }
+
+        .product-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .product-brand {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+        }
+
+        .product-name {
+            font-size: 15px;
+            font-weight: bold;
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .product-quantity {
+            font-size: 13px;
+            color: #777;
+        }
+
+        .product-price {
+            color: var(--gold);
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* MODAL XÁC NHẬN HỦY */
+
+        .cancel-modal-body {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .cancel-warning-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #fde8e8;
+            color: #dc3545;
+            font-size: 38px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cancel-modal-body h4 {
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .cancel-modal-body p {
+            color: #777;
+            line-height: 1.7;
+        }
+
+        .cancel-order-code {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .btn-keep-order {
+            background: white;
+            color: #555;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 11px 20px;
+        }
+
+        .btn-keep-order:hover {
+            background: #eee;
+        }
+
+        .btn-confirm-cancel {
+            background: #dc3545;
+            color: white;
+            border: 1px solid #dc3545;
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: bold;
+        }
+
+        .btn-confirm-cancel:hover {
+            background: #bb2d3b;
+        }
+
+        /* DỊCH VỤ */
+
+        .service-card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px 15px;
+            text-align: center;
+            height: 100%;
+        }
+
+        .service-card i {
+            font-size: 30px;
+            color: var(--gold);
+        }
+
+        .service-card h6 {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .service-card p {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        /* FOOTER */
+
+        .main-footer {
+            background: var(--black);
+            color: white;
+            text-align: center;
+            padding: 35px 15px;
+            margin-top: 45px;
+        }
+
+        .main-footer h5 {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .main-footer p {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1200px) {
+
+            .statistics-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+        }
+
+        @media (max-width: 768px) {
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .header-links {
+                gap: 15px;
+            }
+
+            .page-heading {
+                font-size: 21px;
+            }
+
+            .statistics-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .order-header,
+            .order-body,
+            .order-footer {
+                padding: 17px;
+            }
+
+            .filter-btn {
+                font-size: 12px;
+                padding: 9px 12px;
+            }
+
+            .order-total {
+                font-size: 20px;
+            }
+
+            .order-actions {
+                width: 100%;
+            }
+
+            .order-actions button {
+                flex: 1;
+            }
+
+        }
+
+    </style>
+
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container py-5">
+<!-- ================= HEADER ================= -->
 
-    <h2>LỊCH SỬ ĐƠN HÀNG</h2>
+<header class="main-header">
 
-    <table class="table table-bordered bg-white">
+    <div class="container header-content">
 
-        <thead class="table-dark">
-            <tr>
-                <th>Mã đơn hàng</th>
-                <th>Ngày đặt</th>
-                <th>Tổng tiền</th>
-                <th>Trạng thái</th>
-            </tr>
-        </thead>
+        <a href="{% url 'home' %}" class="logo">
 
-        <tbody>
+            <i class="bi bi-watch"></i>
+            WATCH STORE
 
-            {% for order in orders %}
+        </a>
 
-            <tr>
-                <td>#{{ order.id }}</td>
-                <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
-                <td>{{ order.total_amount }} VNĐ</td>
-                <td>{{ order.get_status_display }}</td>
-            </tr>
+        <div class="header-links">
 
-            {% empty %}
+            <a href="{% url 'home' %}">
 
-            <tr>
-                <td colspan="4" class="text-center">
-                    Bạn chưa có đơn hàng nào.
-                </td>
-            </tr>
+                <i class="bi bi-house"></i>
+                Trang chủ
 
-            {% endfor %}
+            </a>
 
-        </tbody>
+            <a href="{% url 'cart' %}">
 
-    </table>
+                <i class="bi bi-cart3"></i>
+                Giỏ hàng
 
-    <a href="/" class="btn btn-dark">
-        Quay về trang chủ
-    </a>
+            </a>
 
-</div>
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- ================= NỘI DUNG ================= -->
+
+<main class="container">
+
+    <!-- ĐƯỜNG DẪN -->
+
+    <div class="breadcrumb-custom">
+
+        <a href="{% url 'home' %}">
+            Trang chủ
+        </a>
+
+        <span class="mx-2">/</span>
+
+        Lịch sử đơn hàng
+
+    </div>
+
+
+    <!-- TIÊU ĐỀ -->
+
+    <h2 class="page-heading">
+
+        ĐƠN HÀNG CỦA TÔI
+
+        <span class="order-count">
+
+            ({{ orders|length }} đơn hàng)
+
+        </span>
+
+    </h2>
+
+
+    <!-- THÔNG BÁO -->
+
+    {% for message in messages %}
+
+        <div class="alert
+                    {% if message.tags == 'error' %}
+                        alert-danger
+                    {% elif message.tags == 'success' %}
+                        alert-success
+                    {% elif message.tags == 'warning' %}
+                        alert-warning
+                    {% else %}
+                        alert-info
+                    {% endif %}
+                    alert-dismissible fade show">
+
+            {{ message }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Đóng">
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+
+    <!-- ================= THỐNG KÊ ================= -->
+
+    <div class="statistics-grid">
+
+        <!-- TỔNG ĐƠN HÀNG -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+
+                <i class="bi bi-box-seam"></i>
+
+            </div>
+
+            <div>
+
+                <div class="stat-label">
+                    Tổng đơn hàng
+                </div>
+
+                <div class="stat-value"
+                     id="totalOrders">
+
+                    {{ orders|length }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CHỜ XÁC NHẬN -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+
+                <i class="bi bi-clock-history"></i>
+
+            </div>
+
+            <div>
+
+                <div class="stat-label">
+                    Chờ xác nhận
+                </div>
+
+                <div class="stat-value"
+                     id="pendingOrders">
+
+                    0
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ĐANG GIAO HÀNG -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+
+                <i class="bi bi-truck"></i>
+
+            </div>
+
+            <div>
+
+                <div class="stat-label">
+                    Đang giao hàng
+                </div>
+
+                <div class="stat-value"
+                     id="shippingOrders">
+
+                    0
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- HOÀN THÀNH -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+
+                <i class="bi bi-check-circle"></i>
+
+            </div>
+
+            <div>
+
+                <div class="stat-label">
+                    Hoàn thành
+                </div>
+
+                <div class="stat-value"
+                     id="completedOrders">
+
+                    0
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ĐÃ HỦY -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon cancel-icon">
+
+                <i class="bi bi-x-circle"></i>
+
+            </div>
+
+            <div>
+
+                <div class="stat-label">
+                    Đã hủy
+                </div>
+
+                <div class="stat-value"
+                     id="cancelledOrders">
+
+                    0
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= BỘ LỌC ================= -->
+
+    <div class="filter-box">
+
+        <button type="button"
+                class="filter-btn active"
+                data-filter="all">
+
+            Tất cả
+
+        </button>
+
+        <button type="button"
+                class="filter-btn"
+                data-filter="pending">
+
+            Chờ xác nhận
+
+        </button>
+
+        <button type="button"
+                class="filter-btn"
+                data-filter="confirmed">
+
+            Đã xác nhận
+
+        </button>
+
+        <button type="button"
+                class="filter-btn"
+                data-filter="shipping">
+
+            Đang giao
+
+        </button>
+
+        <button type="button"
+                class="filter-btn"
+                data-filter="completed">
+
+            Hoàn thành
+
+        </button>
+
+        <button type="button"
+                class="filter-btn"
+                data-filter="cancelled">
+
+            Đã hủy
+
+        </button>
+
+    </div>
+
+
+    <!-- ================= DANH SÁCH ĐƠN HÀNG ================= -->
+
+    <div id="orderList">
+
+        {% for order in orders %}
+
+        <div class="order-card"
+             data-status="{{ order.status }}"
+             data-status-label="{{ order.get_status_display }}">
+
+            <!-- HEADER ĐƠN HÀNG -->
+
+            <div class="order-header">
+
+                <div>
+
+                    <div class="order-code">
+
+                        <i class="bi bi-box-seam"></i>
+
+                        Đơn hàng #{{ order.id|stringformat:"06d" }}
+
+                    </div>
+
+                    <div class="order-date">
+
+                        <i class="bi bi-calendar3"></i>
+
+                        {{ order.created_at|date:"d/m/Y - H:i" }}
+
+                    </div>
+
+                </div>
+
+                <span class="order-status">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    {{ order.get_status_display }}
+
+                </span>
+
+            </div>
+
+
+            <!-- THÔNG TIN NGƯỜI NHẬN -->
+
+            <div class="order-body">
+
+                <div class="row g-4">
+
+                    <div class="col-md-4">
+
+                        <div class="info-label">
+
+                            Người nhận
+
+                        </div>
+
+                        <div class="info-value">
+
+                            <i class="bi bi-person"></i>
+
+                            {{ order.full_name }}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="info-label">
+
+                            Số điện thoại
+
+                        </div>
+
+                        <div class="info-value">
+
+                            <i class="bi bi-telephone"></i>
+
+                            {{ order.phone }}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="info-label">
+
+                            Địa chỉ giao hàng
+
+                        </div>
+
+                        <div class="info-value">
+
+                            <i class="bi bi-geo-alt"></i>
+
+                            {{ order.address }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- TỔNG TIỀN VÀ THAO TÁC -->
+
+            <div class="order-footer">
+
+                <div>
+
+                    <div class="total-label">
+
+                        Tổng tiền đơn hàng
+
+                    </div>
+
+                    <div class="order-total money">
+
+                        {{ order.total_amount }} VNĐ
+
+                    </div>
+
+                </div>
+
+                <div class="order-actions">
+
+                    <!-- CHỈ CHO HỦY KHI CHỜ XÁC NHẬN -->
+
+                    {% if order.status == 'pending' %}
+
+                        <button type="button"
+                                class="btn-cancel-order"
+                                data-bs-toggle="modal"
+                                data-bs-target="#cancelModal{{ order.id }}">
+
+                            <i class="bi bi-x-circle"></i>
+
+                            Hủy đơn hàng
+
+                        </button>
+
+                    {% endif %}
+
+
+                    <!-- XEM CHI TIẾT -->
+
+                    <button type="button"
+                            class="btn-outline-gold"
+                            data-bs-toggle="modal"
+                            data-bs-target="#orderModal{{ order.id }}">
+
+                        <i class="bi bi-eye"></i>
+
+                        Xem chi tiết
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= MODAL CHI TIẾT ================= -->
+
+        <div class="modal fade"
+             id="orderModal{{ order.id }}"
+             tabindex="-1"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-lg
+                        modal-dialog-centered
+                        modal-dialog-scrollable">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title">
+
+                            <i class="bi bi-receipt"
+                               style="color: #b89225;"></i>
+
+                            Chi tiết đơn hàng
+
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Đóng">
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="modal-body p-4">
+
+                        <!-- MÃ ĐƠN HÀNG -->
+
+                        <div class="detail-row">
+
+                            <span>Mã đơn hàng</span>
+
+                            <strong>
+
+                                #{{ order.id|stringformat:"06d" }}
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- NGÀY ĐẶT -->
+
+                        <div class="detail-row">
+
+                            <span>Ngày đặt</span>
+
+                            <strong>
+
+                                {{ order.created_at|date:"d/m/Y H:i" }}
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- NGƯỜI NHẬN -->
+
+                        <div class="detail-row">
+
+                            <span>Người nhận</span>
+
+                            <strong>
+
+                                {{ order.full_name }}
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- SỐ ĐIỆN THOẠI -->
+
+                        <div class="detail-row">
+
+                            <span>Số điện thoại</span>
+
+                            <strong>
+
+                                {{ order.phone }}
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- ĐỊA CHỈ -->
+
+                        <div class="detail-row">
+
+                            <span>Địa chỉ</span>
+
+                            <strong>
+
+                                {{ order.address }}
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- THANH TOÁN -->
+
+                        <div class="detail-row">
+
+                            <span>Thanh toán</span>
+
+                            <strong>
+
+                                COD - Khi nhận hàng
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- TRẠNG THÁI -->
+
+                        <div class="detail-row">
+
+                            <span>Trạng thái</span>
+
+                            <strong>
+
+                                {{ order.get_status_display }}
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- DANH SÁCH SẢN PHẨM -->
+
+                        <div class="product-list-title">
+
+                            <i class="bi bi-bag"></i>
+
+                            Sản phẩm đã đặt
+
+                        </div>
+
+                        {% for detail in order.details.all %}
+
+                            <div class="order-product">
+
+                                {% if detail.product.image %}
+
+                                    <img src="{{ detail.product.image }}"
+                                         class="product-image"
+                                         alt="{{ detail.product.name }}"
+                                         loading="lazy">
+
+                                {% else %}
+
+                                    <div class="no-product-image">
+
+                                        <i class="bi bi-image"></i>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                <div class="product-info">
+
+                                    <div class="product-brand">
+
+                                        {{ detail.product.brand }}
+
+                                    </div>
+
+                                    <div class="product-name">
+
+                                        {{ detail.product.name }}
+
+                                    </div>
+
+                                    <div class="product-quantity">
+
+                                        Số lượng: {{ detail.quantity }}
+
+                                    </div>
+
+                                    <div class="product-price">
+
+                                        <span class="money">
+
+                                            {{ detail.price }} VNĐ
+
+                                        </span>
+
+                                        / sản phẩm
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% empty %}
+
+                            <p class="text-muted">
+
+                                Không có thông tin sản phẩm.
+
+                            </p>
+
+                        {% endfor %}
+
+
+                        <!-- TỔNG TIỀN -->
+
+                        <div class="detail-row border-0 mt-3">
+
+                            <span>Tổng tiền</span>
+
+                            <strong class="detail-total money">
+
+                                {{ order.total_amount }} VNĐ
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn-gold"
+                                data-bs-dismiss="modal">
+
+                            Đóng
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= MODAL HỦY ĐƠN ================= -->
+
+        {% if order.status == 'pending' %}
+
+        <div class="modal fade"
+             id="cancelModal{{ order.id }}"
+             tabindex="-1"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title">
+
+                            Xác nhận hủy đơn hàng
+
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Đóng">
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="cancel-modal-body">
+
+                        <div class="cancel-warning-icon">
+
+                            <i class="bi bi-exclamation-triangle"></i>
+
+                        </div>
+
+                        <h4>
+
+                            Bạn muốn hủy đơn hàng?
+
+                        </h4>
+
+                        <p>
+
+                            Bạn có chắc chắn muốn hủy đơn hàng này không?
+                            Sau khi hủy, đơn hàng sẽ không thể khôi phục.
+
+                        </p>
+
+                        <div class="cancel-order-code">
+
+                            Đơn hàng #{{ order.id|stringformat:"06d" }}
+
+                            <div class="text-danger money mt-2">
+
+                                {{ order.total_amount }} VNĐ
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer justify-content-center">
+
+                        <!-- KHÔNG HỦY -->
+
+                        <button type="button"
+                                class="btn-keep-order"
+                                data-bs-dismiss="modal">
+
+                            <i class="bi bi-arrow-left"></i>
+
+                            Giữ đơn hàng
+
+                        </button>
+
+
+                        <!-- XÁC NHẬN HỦY -->
+
+                        <form method="POST"
+                              action="{% url 'cancel_order' order.id %}"
+                              class="cancel-order-form">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn-confirm-cancel">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                Xác nhận hủy
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        {% empty %}
+
+        <!-- CHƯA CÓ ĐƠN HÀNG -->
+
+        <div class="empty-orders">
+
+            <div class="empty-icon">
+
+                <i class="bi bi-bag-x"></i>
+
+            </div>
+
+            <h4>
+
+                Bạn chưa có đơn hàng nào
+
+            </h4>
+
+            <p>
+
+                Hãy khám phá và lựa chọn những mẫu
+                đồng hồ yêu thích tại Watch Store.
+
+            </p>
+
+            <a href="{% url 'home' %}"
+               class="btn-gold">
+
+                <i class="bi bi-bag"></i>
+
+                Mua sắm ngay
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- ================= KHÔNG CÓ KẾT QUẢ ================= -->
+
+    <div id="noFilterResult"
+         class="empty-orders d-none">
+
+        <div class="empty-icon">
+
+            <i class="bi bi-search"></i>
+
+        </div>
+
+        <h4>
+
+            Không có đơn hàng phù hợp
+
+        </h4>
+
+        <p>
+
+            Bạn chưa có đơn hàng ở trạng thái này.
+
+        </p>
+
+        <button type="button"
+                class="btn-gold"
+                id="showAllOrders">
+
+            Xem tất cả đơn hàng
+
+        </button>
+
+    </div>
+
+
+    <!-- QUAY LẠI TRANG CHỦ -->
+
+    <div class="mt-4">
+
+        <a href="{% url 'home' %}"
+           class="btn-outline-gold">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Tiếp tục mua sắm
+
+        </a>
+
+    </div>
+
+
+    <!-- ================= DỊCH VỤ ================= -->
+
+    <div class="row g-3 mt-4">
+
+        <div class="col-md-4">
+
+            <div class="service-card">
+
+                <i class="bi bi-shield-check"></i>
+
+                <h6>Thông tin sản phẩm</h6>
+
+                <p>Thông tin thương hiệu rõ ràng</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="service-card">
+
+                <i class="bi bi-truck"></i>
+
+                <h6>Giao hàng</h6>
+
+                <p>Đặt hàng trực tuyến tiện lợi</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="service-card">
+
+                <i class="bi bi-headset"></i>
+
+                <h6>Hỗ trợ khách hàng</h6>
+
+                <p>Tư vấn thông qua chatbot</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="main-footer">
+
+    <h5>WATCH STORE</h5>
+
+    <p>Đẳng cấp qua từng khoảnh khắc</p>
+
+    <p>Copyright © 2026 Watch Store</p>
+
+</footer>
+
+
+<!-- ================= CHATBOT ================= -->
+
+{% include 'chatbot.html' %}
+
+<script src="{% static 'js/chatbot.js' %}"></script>
+
+
+<!-- ================= BOOTSTRAP ================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // ================= ĐỊNH DẠNG TIỀN =================
+
+        document.querySelectorAll(".money").forEach(function (item) {
+
+            let raw = item.textContent
+                .trim()
+                .replace(/VNĐ|VND|₫/gi, "")
+                .replace(/\s/g, "")
+                .replace(",", ".");
+
+            let price = Number(raw);
+
+            if (Number.isFinite(price)) {
+
+                item.textContent = new Intl.NumberFormat(
+                    "vi-VN",
+                    {
+                        style: "currency",
+                        currency: "VND"
+                    }
+                ).format(price);
+
+            }
+
+        });
+
+
+        // ================= LẤY DANH SÁCH ĐƠN HÀNG =================
+
+        const cards = document.querySelectorAll(".order-card");
+
+        const filterButtons =
+            document.querySelectorAll(".filter-btn");
+
+        const noResult =
+            document.getElementById("noFilterResult");
+
+
+        // ================= CHUẨN HÓA TRẠNG THÁI =================
+
+        function normalizeStatus(value, label) {
+
+            value = (value || "").trim().toLowerCase();
+
+            label = (label || "").trim().toLowerCase();
+
+            if (
+                ["cancelled", "canceled", "rejected"].includes(value) ||
+                label.includes("đã hủy") ||
+                label.includes("đã huỷ") ||
+                label.includes("từ chối")
+            ) {
+
+                return "cancelled";
+
+            }
+
+            if (
+                ["completed", "delivered", "success"].includes(value) ||
+                label.includes("hoàn thành") ||
+                label.includes("đã giao")
+            ) {
+
+                return "completed";
+
+            }
+
+            if (
+                ["shipping", "delivering", "shipped"].includes(value) ||
+                label.includes("đang giao") ||
+                label.includes("đang vận chuyển")
+            ) {
+
+                return "shipping";
+
+            }
+
+            if (
+                ["confirmed", "approved", "processing"].includes(value) ||
+                label.includes("đã xác nhận") ||
+                label.includes("đang xử lý")
+            ) {
+
+                return "confirmed";
+
+            }
+
+            if (
+                ["pending", "waiting"].includes(value) ||
+                label.includes("chờ xác nhận") ||
+                label.includes("chờ xử lý")
+            ) {
+
+                return "pending";
+
+            }
+
+            return "other";
+
+        }
+
+
+        // ================= THỐNG KÊ ĐƠN HÀNG =================
+
+        let pending = 0;
+
+        let shipping = 0;
+
+        let completed = 0;
+
+        let cancelled = 0;
+
+
+        cards.forEach(function (card) {
+
+            const status = normalizeStatus(
+
+                card.dataset.status,
+
+                card.dataset.statusLabel
+
+            );
+
+            card.dataset.normalizedStatus = status;
+
+
+            const statusBadge =
+                card.querySelector(".order-status");
+
+            if (statusBadge) {
+
+                statusBadge.classList.add("status-" + status);
+
+            }
+
+
+            if (status === "pending") {
+
+                pending++;
+
+            }
+
+            if (status === "shipping") {
+
+                shipping++;
+
+            }
+
+            if (status === "completed") {
+
+                completed++;
+
+            }
+
+            if (status === "cancelled") {
+
+                cancelled++;
+
+            }
+
+        });
+
+
+        // HIỂN THỊ THỐNG KÊ
+
+        document.getElementById("totalOrders").textContent =
+            cards.length;
+
+        document.getElementById("pendingOrders").textContent =
+            pending;
+
+        document.getElementById("shippingOrders").textContent =
+            shipping;
+
+        document.getElementById("completedOrders").textContent =
+            completed;
+
+        document.getElementById("cancelledOrders").textContent =
+            cancelled;
+
+
+        // ================= LỌC ĐƠN HÀNG =================
+
+        function filterOrders(filter) {
+
+            let visibleCount = 0;
+
+            cards.forEach(function (card) {
+
+                const status = card.dataset.normalizedStatus;
+
+                if (filter === "all" || filter === status) {
+
+                    card.classList.remove("d-none");
+
+                    visibleCount++;
+
+                } else {
+
+                    card.classList.add("d-none");
+
+                }
+
+            });
+
+
+            // KHÔNG CÓ ĐƠN HÀNG PHÙ HỢP
+
+            if (visibleCount === 0 && cards.length > 0) {
+
+                noResult.classList.remove("d-none");
+
+            } else {
+
+                noResult.classList.add("d-none");
+
+            }
+
+
+            // ĐỔI MÀU NÚT ĐANG CHỌN
+
+            filterButtons.forEach(function (button) {
+
+                button.classList.toggle(
+
+                    "active",
+
+                    button.dataset.filter === filter
+
+                );
+
+            });
+
+        }
+
+
+        // ================= SỰ KIỆN BỘ LỌC =================
+
+        filterButtons.forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                filterOrders(button.dataset.filter);
+
+            });
+
+        });
+
+
+        // ================= XEM TẤT CẢ =================
+
+        document.getElementById("showAllOrders")
+            .addEventListener("click", function () {
+
+                filterOrders("all");
+
+            });
+
+
+        // ================= XỬ LÝ NÚT HỦY =================
+
+        document.querySelectorAll(".cancel-order-form")
+            .forEach(function (form) {
+
+                form.addEventListener("submit", function () {
+
+                    const button =
+                        form.querySelector("button[type='submit']");
+
+                    button.disabled = true;
+
+                    button.innerHTML =
+
+                        '<span class="spinner-border spinner-border-sm"></span> ' +
+
+                        'Đang xử lý...';
+
+                });
+
+            });
+
+    });
+
+</script>
 
 </body>
+
 </html>

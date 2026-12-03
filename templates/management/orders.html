@@ -1,0 +1,907 @@
+{% extends 'management/base.html' %}
+{% load l10n %}
+
+{% block title %}
+Quản lý đơn hàng - Watch Store
+{% endblock %}
+
+{% block header %}
+Quản lý đơn hàng
+{% endblock %}
+
+{% block active_orders %}active{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .order-stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .icon-gold {
+        background: #f5f0df;
+        color: #b9972d;
+    }
+
+    .icon-yellow {
+        background: #fff3cd;
+        color: #997404;
+    }
+
+    .icon-blue {
+        background: #e7f1ff;
+        color: #0d6efd;
+    }
+
+    .icon-cyan {
+        background: #cff4fc;
+        color: #087990;
+    }
+
+    .icon-green {
+        background: #e5f4eb;
+        color: #198754;
+    }
+
+    .icon-red {
+        background: #fce8e8;
+        color: #dc3545;
+    }
+
+    .order-id {
+        color: #b9972d;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .order-id:hover {
+        color: #92751e;
+    }
+
+    .customer-name {
+        font-weight: 600;
+        color: #222;
+    }
+
+    .customer-phone {
+        font-size: 12px;
+        color: #888;
+        margin-top: 5px;
+    }
+
+    .order-price {
+        font-weight: 700;
+        color: #b9972d;
+        white-space: nowrap;
+    }
+
+    .order-status {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #997404;
+    }
+
+    .status-confirmed {
+        background: #e7f1ff;
+        color: #0d6efd;
+    }
+
+    .status-shipping {
+        background: #cff4fc;
+        color: #087990;
+    }
+
+    .status-completed {
+        background: #e5f4eb;
+        color: #198754;
+    }
+
+    .status-cancelled {
+        background: #fce8e8;
+        color: #dc3545;
+    }
+
+    .status-other {
+        background: #eeeeee;
+        color: #555;
+    }
+
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+    }
+
+    .pagination .page-link {
+        color: #b9972d;
+    }
+
+    .pagination .active .page-link {
+        background: #b9972d;
+        border-color: #b9972d;
+        color: white;
+    }
+
+    .table th,
+    .table td {
+        vertical-align: middle;
+        padding: 15px 12px;
+    }
+
+    .order-date {
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+</style>
+
+
+<!-- TIÊU ĐỀ -->
+
+<div class="mb-4">
+
+    <h1 class="page-title">
+        QUẢN LÝ ĐƠN HÀNG
+    </h1>
+
+    <p class="text-secondary">
+        Theo dõi, xác nhận và xử lý đơn hàng
+        của khách hàng tại Watch Store.
+    </p>
+
+</div>
+
+
+<!-- THỐNG KÊ ĐƠN HÀNG -->
+
+<div class="row g-3 mb-4">
+
+
+    <!-- TỔNG ĐƠN HÀNG -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Tổng đơn hàng
+                </span>
+
+                <div class="order-stat-icon icon-gold">
+                    <i class="bi bi-bag"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value">
+                {{ total_orders }}
+            </div>
+
+            <small class="text-secondary">
+                Tất cả đơn hàng trong hệ thống
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- CHỜ XÁC NHẬN -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Chờ xác nhận
+                </span>
+
+                <div class="order-stat-icon icon-yellow">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value text-warning">
+                {{ pending_orders }}
+            </div>
+
+            <small class="text-secondary">
+                Đơn hàng cần được xử lý
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- ĐÃ XÁC NHẬN -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Đã xác nhận
+                </span>
+
+                <div class="order-stat-icon icon-blue">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value text-primary">
+                {{ confirmed_orders }}
+            </div>
+
+            <small class="text-secondary">
+                Đơn hàng đã được xác nhận
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- ĐANG GIAO HÀNG -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Đang giao hàng
+                </span>
+
+                <div class="order-stat-icon icon-cyan">
+                    <i class="bi bi-truck"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value text-info">
+                {{ shipping_orders }}
+            </div>
+
+            <small class="text-secondary">
+                Đơn hàng đang vận chuyển
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- HOÀN THÀNH -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Hoàn thành
+                </span>
+
+                <div class="order-stat-icon icon-green">
+                    <i class="bi bi-bag-check"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value text-success">
+                {{ completed_orders }}
+            </div>
+
+            <small class="text-secondary">
+                Đơn hàng giao thành công
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- ĐÃ HỦY -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="stat-label">
+                    Đã hủy
+                </span>
+
+                <div class="order-stat-icon icon-red">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+
+            </div>
+
+            <div class="stat-value text-danger">
+                {{ cancelled_orders }}
+            </div>
+
+            <small class="text-secondary">
+                Đơn hàng đã bị hủy
+            </small>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- TÌM KIẾM VÀ BỘ LỌC -->
+
+<div class="management-card">
+
+    <h5 class="fw-bold mb-4">
+
+        <i class="bi bi-funnel text-gold me-2"></i>
+
+        Tìm kiếm và bộ lọc
+
+    </h5>
+
+    <form method="GET"
+          action="/management/orders/"
+          class="row g-3">
+
+
+        <!-- TỪ KHÓA -->
+
+        <div class="col-lg-4">
+
+            <label class="form-label">
+                Tìm kiếm đơn hàng
+            </label>
+
+            <input type="text"
+                   name="q"
+                   value="{{ keyword }}"
+                   class="form-control"
+                   placeholder="Mã đơn, tên hoặc số điện thoại...">
+
+        </div>
+
+
+        <!-- TRẠNG THÁI -->
+
+        <div class="col-lg-3">
+
+            <label class="form-label">
+                Trạng thái
+            </label>
+
+            <select name="status"
+                    class="form-select">
+
+                <option value="">
+                    Tất cả trạng thái
+                </option>
+
+                {% for value, label in status_choices %}
+
+                <option value="{{ value }}"
+                    {% if selected_status == value %}
+                        selected
+                    {% endif %}>
+
+                    {{ label }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- SẮP XẾP -->
+
+        <div class="col-lg-3">
+
+            <label class="form-label">
+                Sắp xếp
+            </label>
+
+            <select name="sort"
+                    class="form-select">
+
+                <option value="newest"
+                    {% if selected_sort == 'newest' %}
+                        selected
+                    {% endif %}>
+
+                    Mới nhất
+
+                </option>
+
+                <option value="oldest"
+                    {% if selected_sort == 'oldest' %}
+                        selected
+                    {% endif %}>
+
+                    Cũ nhất
+
+                </option>
+
+                <option value="price_high"
+                    {% if selected_sort == 'price_high' %}
+                        selected
+                    {% endif %}>
+
+                    Tổng tiền cao nhất
+
+                </option>
+
+                <option value="price_low"
+                    {% if selected_sort == 'price_low' %}
+                        selected
+                    {% endif %}>
+
+                    Tổng tiền thấp nhất
+
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- NÚT TÌM KIẾM -->
+
+        <div class="col-lg-2 d-flex align-items-end">
+
+            <button type="submit"
+                    class="btn btn-gold w-100">
+
+                <i class="bi bi-search me-1"></i>
+
+                Tìm kiếm
+
+            </button>
+
+        </div>
+
+
+        <!-- ĐẶT LẠI -->
+
+        <div class="col-12">
+
+            <a href="/management/orders/"
+               class="btn btn-sm btn-outline-secondary">
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+                Đặt lại bộ lọc
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- DANH SÁCH ĐƠN HÀNG -->
+
+<div class="management-card">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+        <h5 class="fw-bold mb-0">
+
+            <i class="bi bi-list-ul text-gold me-2"></i>
+
+            Danh sách đơn hàng
+
+        </h5>
+
+        <span class="text-secondary">
+
+            Tìm thấy {{ orders.paginator.count }} đơn hàng
+
+        </span>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table class="table table-hover">
+
+            <thead>
+
+                <tr>
+
+                    <th>Mã đơn</th>
+
+                    <th>Khách hàng</th>
+
+                    <th>Tài khoản</th>
+
+                    <th>Ngày đặt</th>
+
+                    <th>Tổng tiền</th>
+
+                    <th>Thanh toán</th>
+
+                    <th>Trạng thái</th>
+
+                    <th>Thao tác</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for order in orders %}
+
+                <tr>
+
+
+                    <!-- MÃ ĐƠN HÀNG -->
+
+                    <td>
+
+                        <a href="/management/orders/{{ order.id }}/"
+                           class="order-id">
+
+                            #{{ order.id }}
+
+                        </a>
+
+                    </td>
+
+
+                    <!-- KHÁCH HÀNG -->
+
+                    <td>
+
+                        <div class="customer-name">
+
+                            {{ order.full_name }}
+
+                        </div>
+
+                        <div class="customer-phone">
+
+                            <i class="bi bi-telephone me-1"></i>
+
+                            {{ order.phone }}
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- TÀI KHOẢN -->
+
+                    <td>
+
+                        <i class="bi bi-person-circle
+                                  text-secondary me-1"></i>
+
+                        {{ order.user.username }}
+
+                    </td>
+
+
+                    <!-- NGÀY ĐẶT -->
+
+                    <td class="order-date">
+
+                        {{ order.created_at|date:"d/m/Y" }}
+
+                        <br>
+
+                        <small class="text-secondary">
+
+                            {{ order.created_at|date:"H:i" }}
+
+                        </small>
+
+                    </td>
+
+
+                    <!-- TỔNG TIỀN -->
+
+                    <td class="order-price money">
+
+                        {{ order.total_amount|unlocalize }} đ
+
+                    </td>
+
+
+                    <!-- THANH TOÁN -->
+
+                    <td>
+
+                        <span class="badge bg-secondary">
+
+                            COD
+
+                        </span>
+
+                    </td>
+
+
+                    <!-- TRẠNG THÁI -->
+
+                    <td>
+
+                        {% if order.status == 'pending' %}
+
+                        <span class="order-status status-pending">
+
+                            <i class="bi bi-clock me-1"></i>
+
+                            Chờ xác nhận
+
+                        </span>
+
+                        {% elif order.status == 'confirmed' %}
+
+                        <span class="order-status status-confirmed">
+
+                            <i class="bi bi-check-circle me-1"></i>
+
+                            Đã xác nhận
+
+                        </span>
+
+                        {% elif order.status == 'shipping' %}
+
+                        <span class="order-status status-shipping">
+
+                            <i class="bi bi-truck me-1"></i>
+
+                            Đang giao hàng
+
+                        </span>
+
+                        {% elif order.status == 'completed' %}
+
+                        <span class="order-status status-completed">
+
+                            <i class="bi bi-check-circle-fill me-1"></i>
+
+                            Hoàn thành
+
+                        </span>
+
+                        {% elif order.status == 'cancelled' or order.status == 'canceled' %}
+
+                        <span class="order-status status-cancelled">
+
+                            <i class="bi bi-x-circle me-1"></i>
+
+                            Đã hủy
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="order-status status-other">
+
+                            {{ order.get_status_display }}
+
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- THAO TÁC -->
+
+                    <td>
+
+                        <a href="/management/orders/{{ order.id }}/"
+                           class="btn btn-outline-gold action-btn"
+                           title="Xem và xử lý đơn hàng"
+                           aria-label="Xem và xử lý đơn hàng">
+
+                            <i class="bi bi-eye"></i>
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="8"
+                        class="text-center py-5">
+
+                        <i class="bi bi-bag-x
+                                  text-secondary fs-1"></i>
+
+                        <h6 class="mt-3">
+
+                            Không tìm thấy đơn hàng
+
+                        </h6>
+
+                        <p class="text-secondary">
+
+                            Chưa có đơn hàng hoặc không có
+                            kết quả phù hợp với bộ lọc.
+
+                        </p>
+
+                        <a href="/management/orders/"
+                           class="btn btn-outline-gold">
+
+                            Xem tất cả đơn hàng
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- PHÂN TRANG -->
+
+    {% if orders.has_other_pages %}
+
+    <nav class="mt-4">
+
+        <ul class="pagination justify-content-center flex-wrap">
+
+
+            <!-- TRANG TRƯỚC -->
+
+            {% if orders.has_previous %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?q={{ keyword|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ orders.previous_page_number }}">
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+
+            <!-- SỐ TRANG -->
+
+            {% for number in orders.paginator.page_range %}
+
+            <li class="page-item
+                {% if orders.number == number %}
+                    active
+                {% endif %}">
+
+                <a class="page-link"
+                   href="?q={{ keyword|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ number }}">
+
+                    {{ number }}
+
+                </a>
+
+            </li>
+
+            {% endfor %}
+
+
+            <!-- TRANG SAU -->
+
+            {% if orders.has_next %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?q={{ keyword|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ orders.next_page_number }}">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+        </ul>
+
+        <p class="text-center text-secondary small">
+
+            Trang {{ orders.number }}
+            / {{ orders.paginator.num_pages }}
+
+        </p>
+
+    </nav>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    // ĐỊNH DẠNG TIỀN VIỆT NAM
+
+    document.querySelectorAll(".money").forEach(function(element) {
+
+        const rawValue = element.textContent
+                                .trim()
+                                .replace(/\s*đ$/, "");
+
+        const value = Number(rawValue);
+
+        if (Number.isFinite(value)) {
+
+            element.textContent =
+                value.toLocaleString("vi-VN") + " đ";
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

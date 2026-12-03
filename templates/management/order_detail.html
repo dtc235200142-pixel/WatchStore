@@ -1,0 +1,1315 @@
+{% extends 'management/base.html' %}
+{% load l10n %}
+
+{% block title %}
+Chi tiết đơn hàng #{{ order.id }} - Watch Store
+{% endblock %}
+
+{% block header %}
+Chi tiết đơn hàng
+{% endblock %}
+
+{% block active_orders %}active{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .breadcrumb-link {
+        color: #b9972d;
+        text-decoration: none;
+    }
+
+    .breadcrumb-link:hover {
+        color: #92751e;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .section-title i {
+        color: #b9972d;
+        margin-right: 8px;
+    }
+
+    .info-label {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        font-size: 15px;
+        font-weight: 600;
+        color: #222;
+        overflow-wrap: anywhere;
+    }
+
+    .info-item {
+        margin-bottom: 20px;
+    }
+
+    .order-status {
+        display: inline-block;
+        padding: 9px 15px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #997404;
+    }
+
+    .status-confirmed {
+        background: #e7f1ff;
+        color: #0d6efd;
+    }
+
+    .status-shipping {
+        background: #cff4fc;
+        color: #087990;
+    }
+
+    .status-completed {
+        background: #e5f4eb;
+        color: #198754;
+    }
+
+    .status-cancelled,
+    .status-canceled {
+        background: #fce8e8;
+        color: #dc3545;
+    }
+
+    .order-progress {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        margin: 35px 0 20px;
+    }
+
+    .order-progress::before {
+        content: "";
+        position: absolute;
+        top: 25px;
+        left: 12.5%;
+        right: 12.5%;
+        height: 4px;
+        background: #e5e5e5;
+        z-index: 0;
+    }
+
+    .progress-step {
+        position: relative;
+        text-align: center;
+        flex: 1;
+        z-index: 1;
+    }
+
+    .step-icon {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: #eeeeee;
+        color: #999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        border: 4px solid white;
+    }
+
+    .step-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #999;
+    }
+
+    .progress-step.active .step-icon {
+        background: #b9972d;
+        color: white;
+    }
+
+    .progress-step.active .step-label {
+        color: #b9972d;
+    }
+
+    .progress-step.done .step-icon {
+        background: #198754;
+        color: white;
+    }
+
+    .progress-step.done .step-label {
+        color: #198754;
+    }
+
+    .order-product-image {
+        width: 75px;
+        height: 75px;
+        object-fit: contain;
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 5px;
+    }
+
+    .empty-image {
+        width: 75px;
+        height: 75px;
+        background: #f5f5f5;
+        color: #aaa;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: #222;
+    }
+
+    .product-brand {
+        font-size: 12px;
+        color: #888;
+        margin-top: 5px;
+    }
+
+    .money {
+        white-space: nowrap;
+    }
+
+    .total-box {
+        background: #f8f6ee;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    .total-price {
+        font-size: 26px;
+        font-weight: 700;
+        color: #b9972d;
+    }
+
+    .action-area {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .action-area .btn {
+        padding: 12px 20px;
+    }
+
+    .table th,
+    .table td {
+        vertical-align: middle;
+        padding: 15px 12px;
+    }
+
+    .modal-content {
+        border: none;
+        border-radius: 15px;
+    }
+
+    .modal-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        margin: 0 auto 20px;
+    }
+
+    .modal-icon-success {
+        background: #e5f4eb;
+        color: #198754;
+    }
+
+    .modal-icon-danger {
+        background: #fce8e8;
+        color: #dc3545;
+    }
+
+    @media (max-width: 576px) {
+
+        .step-icon {
+            width: 42px;
+            height: 42px;
+            font-size: 18px;
+        }
+
+        .order-progress::before {
+            top: 20px;
+        }
+
+        .step-label {
+            font-size: 10px;
+        }
+
+        .total-price {
+            font-size: 21px;
+        }
+
+        .action-area .btn {
+            width: 100%;
+        }
+
+    }
+
+</style>
+
+
+<!-- QUAY LẠI DANH SÁCH -->
+
+<div class="mb-3">
+
+    <a href="/management/orders/"
+       class="breadcrumb-link">
+
+        <i class="bi bi-arrow-left me-2"></i>
+
+        Quay lại danh sách đơn hàng
+
+    </a>
+
+</div>
+
+
+<!-- TIÊU ĐỀ -->
+
+<div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+
+        <h1 class="page-title">
+
+            CHI TIẾT ĐƠN HÀNG #{{ order.id }}
+
+        </h1>
+
+        <p class="text-secondary mb-0">
+
+            Ngày đặt:
+
+            {{ order.created_at|date:"d/m/Y H:i" }}
+
+        </p>
+
+    </div>
+
+    <span class="order-status status-{{ order.status }}">
+
+        {{ order.get_status_display }}
+
+    </span>
+
+</div>
+
+
+<!-- THÔNG BÁO -->
+
+{% for message in messages %}
+
+<div class="alert
+    {% if message.tags == 'error' %}
+        alert-danger
+    {% else %}
+        alert-{{ message.tags|default:'info' }}
+    {% endif %}
+    alert-dismissible fade show">
+
+    {{ message }}
+
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="alert">
+    </button>
+
+</div>
+
+{% endfor %}
+
+
+<!-- TIẾN TRÌNH ĐƠN HÀNG -->
+
+<div class="management-card">
+
+    <h5 class="section-title">
+
+        <i class="bi bi-truck"></i>
+
+        Tiến trình đơn hàng
+
+    </h5>
+
+    {% if order.status == 'cancelled' or order.status == 'canceled' %}
+
+        <div class="alert alert-danger mb-0">
+
+            <i class="bi bi-x-circle-fill me-2"></i>
+
+            Đơn hàng này đã bị hủy và không thể
+            tiếp tục xử lý.
+
+        </div>
+
+    {% else %}
+
+    <div class="order-progress">
+
+
+        <!-- BƯỚC 1: CHỜ XÁC NHẬN -->
+
+        <div class="progress-step
+
+            {% if order.status == 'pending' %}
+                active
+            {% else %}
+                done
+            {% endif %}">
+
+            <div class="step-icon">
+
+                <i class="bi bi-clock-history"></i>
+
+            </div>
+
+            <div class="step-label">
+
+                Chờ xác nhận
+
+            </div>
+
+        </div>
+
+
+        <!-- BƯỚC 2: ĐÃ XÁC NHẬN -->
+
+        <div class="progress-step
+
+            {% if order.status == 'confirmed' %}
+                active
+            {% elif order.status == 'shipping' or order.status == 'completed' %}
+                done
+            {% endif %}">
+
+            <div class="step-icon">
+
+                <i class="bi bi-check-circle"></i>
+
+            </div>
+
+            <div class="step-label">
+
+                Đã xác nhận
+
+            </div>
+
+        </div>
+
+
+        <!-- BƯỚC 3: ĐANG GIAO -->
+
+        <div class="progress-step
+
+            {% if order.status == 'shipping' %}
+                active
+            {% elif order.status == 'completed' %}
+                done
+            {% endif %}">
+
+            <div class="step-icon">
+
+                <i class="bi bi-truck"></i>
+
+            </div>
+
+            <div class="step-label">
+
+                Đang giao hàng
+
+            </div>
+
+        </div>
+
+
+        <!-- BƯỚC 4: HOÀN THÀNH -->
+
+        <div class="progress-step
+
+            {% if order.status == 'completed' %}
+                done
+            {% endif %}">
+
+            <div class="step-icon">
+
+                <i class="bi bi-bag-check-fill"></i>
+
+            </div>
+
+            <div class="step-label">
+
+                Hoàn thành
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- THÔNG TIN KHÁCH HÀNG VÀ ĐƠN HÀNG -->
+
+<div class="row g-4">
+
+
+    <!-- THÔNG TIN KHÁCH HÀNG -->
+
+    <div class="col-lg-6">
+
+        <div class="management-card">
+
+            <h5 class="section-title">
+
+                <i class="bi bi-person-circle"></i>
+
+                Thông tin khách hàng
+
+            </h5>
+
+            <hr>
+
+
+            <div class="info-item">
+
+                <div class="info-label">
+                    Họ và tên
+                </div>
+
+                <div class="info-value">
+                    {{ order.full_name }}
+                </div>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <div class="info-label">
+                    Tài khoản
+                </div>
+
+                <div class="info-value">
+                    {{ order.user.username }}
+                </div>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <div class="info-label">
+                    Email
+                </div>
+
+                <div class="info-value">
+
+                    {{ order.user.email|default:"Chưa cập nhật" }}
+
+                </div>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <div class="info-label">
+                    Số điện thoại
+                </div>
+
+                <div class="info-value">
+
+                    <i class="bi bi-telephone text-gold me-1"></i>
+
+                    {{ order.phone }}
+
+                </div>
+
+            </div>
+
+
+            <div class="info-item mb-0">
+
+                <div class="info-label">
+                    Địa chỉ giao hàng
+                </div>
+
+                <div class="info-value">
+
+                    <i class="bi bi-geo-alt text-gold me-1"></i>
+
+                    {{ order.address }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- THÔNG TIN ĐƠN HÀNG -->
+
+    <div class="col-lg-6">
+
+        <div class="management-card">
+
+            <h5 class="section-title">
+
+                <i class="bi bi-receipt"></i>
+
+                Thông tin đơn hàng
+
+            </h5>
+
+            <hr>
+
+
+            <div class="info-item">
+
+                <div class="info-label">
+                    Mã đơn hàng
+                </div>
+
+                <div class="info-value text-gold">
+                    #{{ order.id }}
+                </div>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <div class="info-label">
+                    Ngày đặt hàng
+                </div>
+
+                <div class="info-value">
+
+                    {{ order.created_at|date:"d/m/Y H:i" }}
+
+                </div>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <div class="info-label">
+                    Phương thức thanh toán
+                </div>
+
+                <div class="info-value">
+
+                    Thanh toán khi nhận hàng (COD)
+
+                </div>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <div class="info-label">
+                    Trạng thái đơn hàng
+                </div>
+
+                <span class="order-status status-{{ order.status }}">
+
+                    {{ order.get_status_display }}
+
+                </span>
+
+            </div>
+
+
+            <div class="info-item mb-0">
+
+                <div class="info-label">
+                    Tổng giá trị đơn hàng
+                </div>
+
+                <div class="total-price money">
+
+                    {{ order.total_amount|unlocalize }} đ
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DANH SÁCH SẢN PHẨM -->
+
+<div class="management-card">
+
+    <h5 class="section-title">
+
+        <i class="bi bi-bag-check"></i>
+
+        Sản phẩm trong đơn hàng
+
+    </h5>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover">
+
+            <thead>
+
+                <tr>
+
+                    <th>Hình ảnh</th>
+
+                    <th>Tên sản phẩm</th>
+
+                    <th>Đơn giá</th>
+
+                    <th>Số lượng</th>
+
+                    <th>Thành tiền</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for detail in details %}
+
+                <tr>
+
+
+                    <!-- HÌNH ẢNH -->
+
+                    <td>
+
+                        {% if detail.product.image %}
+
+                        <img src="{{ detail.product.image }}"
+                             class="order-product-image"
+                             alt="{{ detail.product.name }}"
+                             loading="lazy">
+
+                        {% else %}
+
+                        <div class="empty-image">
+
+                            <i class="bi bi-image"></i>
+
+                        </div>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- TÊN SẢN PHẨM -->
+
+                    <td>
+
+                        <a href="{% url 'product_detail' detail.product.id %}"
+                           class="product-name text-decoration-none">
+
+                            {{ detail.product.name }}
+
+                        </a>
+
+                        <div class="product-brand">
+
+                            {{ detail.product.brand.name }}
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- ĐƠN GIÁ LÚC MUA -->
+
+                    <td class="money">
+
+                        {{ detail.price|unlocalize }} đ
+
+                    </td>
+
+
+                    <!-- SỐ LƯỢNG -->
+
+                    <td>
+
+                        {{ detail.quantity }}
+
+                    </td>
+
+
+                    <!-- THÀNH TIỀN -->
+
+                    <td class="fw-bold text-gold money">
+
+                        {{ detail.subtotal|unlocalize }} đ
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5"
+                        class="text-center py-4">
+
+                        Không có sản phẩm trong đơn hàng.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- TỔNG TIỀN -->
+
+    <div class="total-box">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h6 class="fw-bold mb-1">
+
+                    Tổng thanh toán
+
+                </h6>
+
+                <small class="text-secondary">
+
+                    Thanh toán khi nhận hàng (COD)
+
+                </small>
+
+            </div>
+
+            <div class="total-price money">
+
+                {{ order.total_amount|unlocalize }} đ
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- XỬ LÝ ĐƠN HÀNG -->
+
+<div class="management-card">
+
+    <h5 class="section-title">
+
+        <i class="bi bi-gear"></i>
+
+        Xử lý đơn hàng
+
+    </h5>
+
+    <hr>
+
+
+    <!-- ĐƠN HÀNG CHỜ XÁC NHẬN -->
+
+    {% if order.status == 'pending' %}
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-info-circle me-2"></i>
+
+            Đơn hàng đang chờ xác nhận.
+            Vui lòng kiểm tra thông tin khách hàng
+            và sản phẩm trước khi xử lý.
+
+        </div>
+
+        <div class="action-area">
+
+            <button type="button"
+                    class="btn btn-outline-danger"
+                    data-bs-toggle="modal"
+                    data-bs-target="#cancelModal">
+
+                <i class="bi bi-x-circle me-2"></i>
+
+                Hủy đơn hàng
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-success"
+                    data-bs-toggle="modal"
+                    data-bs-target="#updateModal"
+                    data-status="confirmed"
+                    data-title="Xác nhận đơn hàng"
+                    data-description="Bạn xác nhận đơn hàng này và chuẩn bị sản phẩm cho khách hàng?">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                Xác nhận đơn hàng
+
+            </button>
+
+        </div>
+
+
+    <!-- ĐƠN HÀNG ĐÃ XÁC NHẬN -->
+
+    {% elif order.status == 'confirmed' %}
+
+        <div class="alert alert-primary">
+
+            <i class="bi bi-info-circle me-2"></i>
+
+            Đơn hàng đã được xác nhận.
+            Hãy chuẩn bị sản phẩm và bàn giao
+            cho đơn vị vận chuyển.
+
+        </div>
+
+        <div class="action-area">
+
+            <button type="button"
+                    class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#updateModal"
+                    data-status="shipping"
+                    data-title="Bắt đầu giao hàng"
+                    data-description="Xác nhận đơn hàng đã được bàn giao cho đơn vị vận chuyển?">
+
+                <i class="bi bi-truck me-2"></i>
+
+                Chuyển sang giao hàng
+
+            </button>
+
+        </div>
+
+
+    <!-- ĐƠN HÀNG ĐANG GIAO -->
+
+    {% elif order.status == 'shipping' %}
+
+        <div class="alert alert-info">
+
+            <i class="bi bi-truck me-2"></i>
+
+            Đơn hàng đang được vận chuyển.
+            Chỉ xác nhận hoàn thành khi khách hàng
+            đã nhận hàng thành công.
+
+        </div>
+
+        <div class="action-area">
+
+            <button type="button"
+                    class="btn btn-success"
+                    data-bs-toggle="modal"
+                    data-bs-target="#updateModal"
+                    data-status="completed"
+                    data-title="Hoàn thành đơn hàng"
+                    data-description="Bạn xác nhận khách hàng đã nhận được hàng thành công?">
+
+                <i class="bi bi-bag-check me-2"></i>
+
+                Xác nhận hoàn thành
+
+            </button>
+
+        </div>
+
+
+    <!-- ĐƠN HÀNG HOÀN THÀNH -->
+
+    {% elif order.status == 'completed' %}
+
+        <div class="alert alert-success mb-0">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            Đơn hàng đã hoàn thành thành công.
+            Không cần thực hiện thêm thao tác.
+
+        </div>
+
+
+    <!-- ĐƠN HÀNG ĐÃ HỦY -->
+
+    {% elif order.status == 'cancelled' or order.status == 'canceled' %}
+
+        <div class="alert alert-danger mb-0">
+
+            <i class="bi bi-x-circle-fill me-2"></i>
+
+            Đơn hàng đã bị hủy.
+            Không thể cập nhật trạng thái đơn hàng này.
+
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-secondary mb-0">
+
+            Trạng thái đơn hàng không hỗ trợ xử lý.
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- MODAL CẬP NHẬT TRẠNG THÁI -->
+
+<div class="modal fade"
+     id="updateModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold"
+                    id="updateModalTitle">
+
+                    Cập nhật trạng thái
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <form method="POST"
+                  action="/management/orders/{{ order.id }}/update/">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="status"
+                       id="newStatus">
+
+                <div class="modal-body text-center p-4">
+
+                    <div class="modal-icon modal-icon-success">
+
+                        <i class="bi bi-check-circle"></i>
+
+                    </div>
+
+                    <h5 class="fw-bold">
+
+                        Đơn hàng #{{ order.id }}
+
+                    </h5>
+
+                    <p class="text-secondary"
+                       id="updateDescription">
+
+                    </p>
+
+                </div>
+
+                <div class="modal-footer justify-content-center">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+
+                        Quay lại
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        <i class="bi bi-check-circle me-2"></i>
+
+                        Xác nhận
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- MODAL HỦY ĐƠN HÀNG -->
+
+<div class="modal fade"
+     id="cancelModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold">
+
+                    Xác nhận hủy đơn hàng
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body text-center p-4">
+
+                <div class="modal-icon modal-icon-danger">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                </div>
+
+                <h4 class="fw-bold">
+
+                    Bạn muốn hủy đơn hàng?
+
+                </h4>
+
+                <p class="text-secondary">
+
+                    Đơn hàng sau khi hủy sẽ không thể
+                    tiếp tục xử lý.
+
+                </p>
+
+                <div class="bg-light rounded-3 p-3 mb-3">
+
+                    <h6>
+
+                        Mã đơn: #{{ order.id }}
+
+                    </h6>
+
+                    <p class="mb-1">
+
+                        Khách hàng: {{ order.full_name }}
+
+                    </p>
+
+                    <strong class="text-danger money">
+
+                        {{ order.total_amount|unlocalize }} đ
+
+                    </strong>
+
+                </div>
+
+                <div class="alert alert-warning text-start">
+
+                    <i class="bi bi-info-circle me-1"></i>
+
+                    Số lượng sản phẩm đã trừ khi đặt hàng
+                    sẽ được hoàn lại kho khi hủy thành công.
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer justify-content-center">
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+
+                    Giữ đơn hàng
+
+                </button>
+
+                <form method="POST"
+                      action="/management/orders/{{ order.id }}/update/">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="status"
+                           value="cancelled">
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        <i class="bi bi-x-circle me-2"></i>
+
+                        Xác nhận hủy
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- NÚT QUAY LẠI -->
+
+<div class="mt-4 mb-4">
+
+    <a href="/management/orders/"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left me-2"></i>
+
+        Quay lại danh sách đơn hàng
+
+    </a>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    // ĐỊNH DẠNG TIỀN VIỆT NAM
+
+    document.querySelectorAll(".money").forEach(function(element) {
+
+        const rawValue = element.textContent
+                                .trim()
+                                .replace(/\s*đ$/, "");
+
+        if (!rawValue) {
+            return;
+        }
+
+        const value = Number(rawValue);
+
+        if (Number.isFinite(value)) {
+
+            element.textContent =
+                value.toLocaleString("vi-VN") + " đ";
+
+        }
+
+    });
+
+
+    // MODAL CẬP NHẬT TRẠNG THÁI
+
+    const updateModal =
+        document.getElementById("updateModal");
+
+    updateModal.addEventListener("show.bs.modal", function(event) {
+
+        const button = event.relatedTarget;
+
+        const status =
+            button.getAttribute("data-status");
+
+        const title =
+            button.getAttribute("data-title");
+
+        const description =
+            button.getAttribute("data-description");
+
+        document.getElementById("newStatus").value =
+            status;
+
+        document.getElementById("updateModalTitle")
+                .textContent = title;
+
+        document.getElementById("updateDescription")
+                .textContent = description;
+
+    });
+
+
+    // NGĂN NHẤN NÚT GỬI NHIỀU LẦN
+
+    document.querySelectorAll("form").forEach(function(form) {
+
+        form.addEventListener("submit", function() {
+
+            const button =
+                form.querySelector('button[type="submit"]');
+
+            if (button) {
+
+                button.disabled = true;
+
+                button.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý...';
+
+            }
+
+        });
+
+    });
+
+</script>
+
+{% endblock %}
